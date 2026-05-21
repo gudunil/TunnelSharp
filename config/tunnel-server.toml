@@ -1,13 +1,28 @@
-[server]
-bind_addr = "0.0.0.0"
-bind_port = 7070
-dashboard_addr = "0.0.0.0"
-dashboard_port = 7500
+[client]
+log_level = "info"
+log_file = "/var/log/tunnelsharp/client.log"
+servers = []
+services = [{name = "My", type = "tcp", bind_addr = "0.0.0.0", bind_port = 7777, local_addr = "127.0.0.1", local_port = 8080, custom_domains = [], auto_cert = false, udp_optimization = "default", allowed_users = ["*"], path = "", server = ""}]
+[client.ui]
+enabled = true
+bind_addr = "127.0.0.1"
+bind_port = 7600
 dashboard_user = "admin"
 dashboard_password = "admin123"
-
-[server.auth]
-token = "change-me-in-production"
-
-[logging]
-level = "information"
+[client.connection_policy]
+reconnect_enabled = true
+reconnect_initial_delay = "1s"
+reconnect_max_delay = "60s"
+reconnect_max_attempts = 0
+reconnect_jitter = true
+failover_enabled = true
+failover_threshold = 3
+health_check_interval = "10s"
+health_check_timeout = "5s"
+alert_on_disconnect = true
+alert_on_health_degrade = true
+[client.p2p]
+enabled = true
+stun_servers = ["stun:stun.l.google.com:19302"]
+turn_servers = []
+prefer_direct = true

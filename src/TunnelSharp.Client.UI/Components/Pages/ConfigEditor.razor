@@ -1,0 +1,481 @@
+@page "/config-editor"
+@inject ClientConfigService ConfigService
+@rendermode InteractiveServer
+
+<PageTitle>Config Editor - TunnelSharp</PageTitle>
+
+<h3 class="mb-4">Configuration Editor</h3>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert @(isSuccess ? "alert-success" : "alert-danger") alert-dismissible" role="alert">
+        @statusMessage
+        <button type="button" class="btn-close" @onclick="() => statusMessage = string.Empty"></button>
+    </div>
+}
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <button class="nav-link @(activeTab == "connection" ? "active" : "")" @onclick='() => activeTab = "connection"'>Connection</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(activeTab == "security" ? "active" : "")" @onclick='() => activeTab = "security"'>Security</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(activeTab == "p2p" ? "active" : "")" @onclick='() => activeTab = "p2p"'>P2P</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(activeTab == "system" ? "active" : "")" @onclick='() => activeTab = "system"'>System</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(activeTab == "preview" ? "active" : "")" @onclick='() => activeTab = "preview"'>TOML Preview</button>
+    </li>
+</ul>
+
+@if (activeTab == "connection")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Transport Protocol</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="transportProtocol">Transport Protocol</label>
+                        <select id="transportProtocol" class="form-select" @bind="transportProtocol">
+                            <option value="tcp">TCP + Mux (Frame-level Multiplexing)</option>
+                            <option value="quic">QUIC (Native Multiplexing)</option>
+                        </select>
+                        <div class="form-text">TCP by default, QUIC as high-performance option</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Encryption</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="noisePattern">Noise Encryption Pattern</label>
+                        <input id="noisePattern" type="text" class="form-control" @bind="noisePattern" placeholder="Noise_XX_25519_ChaChaPoly_SHA256" />
+                        <div class="form-text">Supports XX or XK patterns</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="noiseRemotePubKey">Noise Remote Public Key (Base64)</label>
+                        <textarea id="noiseRemotePubKey" class="form-control" @bind="noiseRemotePubKey" rows="3" placeholder="Enter remote server public key..."></textarea>
+                        <div class="form-text">Required for XK pattern</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Connection Parameters</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="healthCheckInterval">Health Check Interval (seconds)</label>
+                        <input id="healthCheckInterval" type="number" class="form-control" @bind="healthCheckInterval" min="5" max="300" />
+                        <div class="form-text">Default: 10s, Range: 5-300</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="healthCheckTimeout">Health Check Timeout (seconds)</label>
+                        <input id="healthCheckTimeout" type="number" class="form-control" @bind="healthCheckTimeout" min="1" max="60" />
+                        <div class="form-text">Default: 5s, Range: 1-60</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">TLS Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 form-check form-switch">
+                        <input id="tlsInsecure" type="checkbox" class="form-check-input" @bind="tlsInsecure" />
+                        <label class="form-check-label" for="tlsInsecure">TLS Insecure Mode</label>
+                        <div class="form-text">Skip certificate verification, for development only</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (activeTab == "security")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Authentication</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="authMethod">Auth Mode</label>
+                        <select id="authMethod" class="form-select" @bind="authMethod">
+                            <option value="token">Token Authentication</option>
+                            <option value="password">Password Authentication</option>
+                            <option value="dual">Dual Auth (Token + Password)</option>
+                        </select>
+                        <div class="form-text">Dual authentication provides the highest security level</div>
+                    </div>
+
+                    @if (authMethod == "token" || authMethod == "dual")
+                    {
+                        <div class="mb-3">
+                            <label class="form-label" for="authToken">Access Token</label>
+                            <input id="authToken" type="password" class="form-control" @bind="authToken" placeholder="Enter access token" />
+                            <div class="form-text">Server-configured access token</div>
+                        </div>
+                    }
+
+                    @if (authMethod == "password" || authMethod == "dual")
+                    {
+                        <div class="mb-3">
+                            <label class="form-label" for="authPassword">Password</label>
+                            <input id="authPassword" type="password" class="form-control" @bind="authPassword" placeholder="Enter password" />
+                            <div class="form-text">Transmitted over secure channel</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Encryption Info</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Noise Encryption Pattern</label>
+                        <input type="text" class="form-control" value="@noisePattern" readonly />
+                        <div class="form-text">End-to-end encryption via Noise Protocol</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">TLS Certificate</label>
+                        <input type="text" class="form-control" value="@(tlsInsecure ? "Skipped (Insecure Mode)" : "Managed by transport layer")" readonly />
+                        @if (tlsInsecure)
+                        {
+                            <div class="form-text text-danger">Certificate verification is disabled</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (activeTab == "p2p")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">P2P Toggle</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 form-check form-switch">
+                        <input id="p2pEnabled" type="checkbox" class="form-check-input" @bind="p2pEnabled" />
+                        <label class="form-check-label" for="p2pEnabled">Enable P2P Traversal</label>
+                        <div class="form-text">Attempt direct connection to reduce latency</div>
+                    </div>
+                    <div class="mb-3 form-check form-switch">
+                        <input id="preferDirect" type="checkbox" class="form-check-input" @bind="preferDirect" />
+                        <label class="form-check-label" for="preferDirect">Prefer Direct Connection</label>
+                        <div class="form-text">Try direct first, fall back to relay on failure</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">TURN Relay Server</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="turnUrl">TURN Server URL</label>
+                        <input id="turnUrl" type="text" class="form-control" @bind="turnUrl" placeholder="turn:turn.example.com:3478" />
+                        <div class="form-text">Relay server used when direct connection fails</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="turnUsername">TURN Username</label>
+                        <input id="turnUsername" type="text" class="form-control" @bind="turnUsername" placeholder="Username" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="turnPassword">TURN Password</label>
+                        <input id="turnPassword" type="password" class="form-control" @bind="turnPassword" placeholder="Password" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">STUN Servers</h5>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="AddStun">
+                        <i class="oi oi-plus me-1"></i> Add
+                    </button>
+                </div>
+                <div class="card-body">
+                    @for (int i = 0; i < stunServers.Count; i++)
+                    {
+                        var idx = i;
+                        <div class="input-group mb-2">
+                            <input type="text" class="form-control" @bind="stunServers[idx]" placeholder="stun:stun.example.com:3478" />
+                            <button class="btn btn-outline-danger" @onclick="() => RemoveStun(idx)" disabled="@(stunServers.Count <= 1)">
+                                <i class="oi oi-trash"></i>
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (activeTab == "system")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Log Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Log Level</label>
+                        <select class="form-select" @bind="logLevel">
+                            <option value="trace">Trace</option>
+                            <option value="debug">Debug</option>
+                            <option value="info">Info</option>
+                            <option value="warn">Warn</option>
+                            <option value="error">Error</option>
+                        </select>
+                        <div class="form-text">Application log output level</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Log File Path</label>
+                        <input type="text" class="form-control" @bind="logFilePath" placeholder="/var/log/tunnelsharp/client.log" />
+                        <div class="form-text">Log file path, leave empty to output to console only</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (activeTab == "preview")
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">TOML Preview</h5>
+            <button class="btn btn-sm btn-outline-primary" @onclick="RefreshToml">
+                <i class="oi oi-reload"></i> Refresh
+            </button>
+        </div>
+        <div class="card-body">
+            <pre class="bg-dark text-light p-3 rounded" style="max-height: 600px; overflow-y: auto;"><code>@currentToml</code></pre>
+        </div>
+    </div>
+}
+
+@if (activeTab != "preview")
+{
+    <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" @onclick="SaveAsync" disabled="@isSaving">
+            @(isSaving ? "Saving..." : "Save Configuration")
+        </button>
+        <button class="btn btn-secondary" @onclick="Reset">Reset</button>
+    </div>
+
+    <p class="text-muted mt-3">Restart the client for configuration changes to take effect.</p>
+}
+
+@code {
+    private string activeTab = "connection";
+    private bool isSaving;
+    private string statusMessage = string.Empty;
+    private bool isSuccess;
+
+    // Connection
+    private string transportProtocol = "tcp";
+    private string noisePattern = "Noise_XX_25519_ChaChaPoly_SHA256";
+    private string noiseRemotePubKey = string.Empty;
+    private int healthCheckInterval = 10;
+    private int healthCheckTimeout = 5;
+    private bool tlsInsecure;
+
+    // Security
+    private string authMethod = "token";
+    private string authToken = string.Empty;
+    private string authPassword = string.Empty;
+
+    // P2P
+    private bool p2pEnabled;
+    private bool preferDirect = true;
+    private List<string> stunServers = [];
+    private string turnUrl = string.Empty;
+    private string turnUsername = string.Empty;
+    private string turnPassword = string.Empty;
+
+    // System
+    private string logLevel = "info";
+    private string logFilePath = string.Empty;
+
+    // TOML Preview
+    private string currentToml = "";
+
+    protected override void OnInitialized()
+    {
+        LoadFromConfig();
+    }
+
+    private void LoadFromConfig()
+    {
+        var config = ConfigService.GetCurrentConfig();
+
+        // Connection
+        var server = config.Client.Servers.FirstOrDefault();
+        if (server != null)
+        {
+            transportProtocol = server.TransportType;
+            noisePattern = server.NoisePattern;
+            noiseRemotePubKey = server.NoiseRemotePublicKey;
+            tlsInsecure = server.TlsInsecure;
+            authToken = server.Token;
+            authPassword = server.Password;
+
+            if (!string.IsNullOrEmpty(server.Token) && !string.IsNullOrEmpty(server.Password))
+                authMethod = "dual";
+            else if (!string.IsNullOrEmpty(server.Password))
+                authMethod = "password";
+            else
+                authMethod = "token";
+        }
+
+        var policy = config.Client.ConnectionPolicy;
+        healthCheckInterval = ParseDuration(policy.HealthCheckInterval, 10);
+        healthCheckTimeout = ParseDuration(policy.HealthCheckTimeout, 5);
+
+        // P2P
+        var p2p = config.Client.P2p;
+        p2pEnabled = p2p.Enabled;
+        preferDirect = p2p.PreferDirect;
+        stunServers = p2p.StunServers.Count > 0
+            ? new List<string>(p2p.StunServers)
+            : ["stun:stun.l.google.com:19302"];
+
+        if (p2p.TurnServers.Count > 0)
+        {
+            var turn = p2p.TurnServers[0];
+            turnUrl = turn.Url;
+            turnUsername = turn.Username;
+            turnPassword = turn.Credential;
+        }
+        else
+        {
+            turnUrl = string.Empty;
+            turnUsername = string.Empty;
+            turnPassword = string.Empty;
+        }
+
+        // System
+        logLevel = config.Client.LogLevel;
+        logFilePath = config.Client.LogFile;
+
+        // TOML
+        currentToml = ConfigService.GetCurrentToml();
+    }
+
+    private static int ParseDuration(string duration, int defaultValue)
+    {
+        if (string.IsNullOrWhiteSpace(duration)) return defaultValue;
+        var trimmed = duration.TrimEnd('s');
+        return int.TryParse(trimmed, out var val) ? val : defaultValue;
+    }
+
+    private void RefreshToml()
+    {
+        currentToml = ConfigService.GetCurrentToml();
+    }
+
+    private void AddStun()
+    {
+        stunServers.Add(string.Empty);
+    }
+
+    private void RemoveStun(int index)
+    {
+        if (stunServers.Count > 1)
+            stunServers.RemoveAt(index);
+    }
+
+    private async Task SaveAsync()
+    {
+        isSaving = true;
+        statusMessage = string.Empty;
+        try
+        {
+            var config = ConfigService.GetCurrentConfig();
+
+            // Connection
+            var server = config.Client.Servers.FirstOrDefault();
+            if (server != null)
+            {
+                server.TransportType = transportProtocol;
+                server.NoisePattern = noisePattern;
+                server.NoiseRemotePublicKey = noiseRemotePubKey;
+                server.TlsInsecure = tlsInsecure;
+                server.Token = authMethod is "token" or "dual" ? authToken : string.Empty;
+                server.Password = authMethod is "password" or "dual" ? authPassword : string.Empty;
+            }
+
+            config.Client.ConnectionPolicy.HealthCheckInterval = $"{healthCheckInterval}s";
+            config.Client.ConnectionPolicy.HealthCheckTimeout = $"{healthCheckTimeout}s";
+
+            // P2P
+            var p2p = config.Client.P2p;
+            p2p.Enabled = p2pEnabled;
+            p2p.PreferDirect = preferDirect;
+            p2p.StunServers = stunServers.Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
+
+            p2p.TurnServers.Clear();
+            if (!string.IsNullOrWhiteSpace(turnUrl))
+            {
+                p2p.TurnServers.Add(new TurnServerConfig
+                {
+                    Url = turnUrl,
+                    Username = turnUsername,
+                    Credential = turnPassword
+                });
+            }
+
+            // System
+            config.Client.LogLevel = logLevel;
+            config.Client.LogFile = logFilePath;
+
+            await ConfigService.SaveAsync(config);
+            currentToml = ConfigService.GetCurrentToml();
+            isSuccess = true;
+            statusMessage = "Configuration saved successfully. Restart the client to apply changes.";
+        }
+        catch (Exception ex)
+        {
+            isSuccess = false;
+            statusMessage = $"Failed to save: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void Reset()
+    {
+        LoadFromConfig();
+        statusMessage = string.Empty;
+    }
+}

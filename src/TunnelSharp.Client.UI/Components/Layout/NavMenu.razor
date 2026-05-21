@@ -1,48 +1,30 @@
-@inject NavigationService NavService
+<nav class="flex-column bg-dark text-white p-3" style="min-height: 100vh; width: 250px;">
+    <div class="mb-4">
+        <h5 class="text-white">TunnelSharp</h5>
+        <small class="text-muted">Client UI</small>
+    </div>
 
-<nav class="sidebar-nav">
-    @foreach (var category in Categories)
-    {
-        <div class="nav-category">
-            <div class="category-title">@category.Title</div>
-            @foreach (var item in category.Items)
-            {
-                <div class="nav-item @(NavService.IsCurrentPage(item.Page) ? "active" : "")"
-                     @onclick="() => OnItemClick(item.Page)">
-                    <span class="nav-icon" aria-hidden="true">@item.Icon</span>
-                    <span class="nav-label">@item.Label</span>
-                </div>
-            }
-        </div>
-    }
+    <nav class="nav flex-column">
+        <NavLink class="nav-link text-white" href="/" Match="NavLinkMatch.All">
+            <span class="oi oi-dashboard me-2" aria-hidden="true"></span> Dashboard
+        </NavLink>
+
+        <NavLink class="nav-link text-white" href="/config-editor">
+            <span class="oi oi-wrench me-2" aria-hidden="true"></span> Config Editor
+        </NavLink>
+
+        <NavLink class="nav-link text-white" href="/service">
+            <span class="oi oi-list-rich me-2" aria-hidden="true"></span> Service Manager
+        </NavLink>
+
+        <NavLink class="nav-link text-white" href="/servers">
+            <span class="oi oi-people me-2" aria-hidden="true"></span> Servers
+        </NavLink>
+    </nav>
+
+    <div class="mt-auto pt-3 border-top border-secondary">
+        <a class="nav-link text-white-50" href="/logout">
+            <span class="oi oi-account-logout me-2" aria-hidden="true"></span> Logout
+        </a>
+    </div>
 </nav>
-
-@code {
-    private sealed record NavItem(string Page, string Label, string Icon);
-    private sealed record NavCategory(string Title, List<NavItem> Items);
-
-    private List<NavCategory> Categories { get; } =
-    [
-        new("系统设置",
-        [
-            new NavItem("system", "系统参数", "&#9881;"),
-            new NavItem("connection", "连接设置", "&#128279;"),
-            new NavItem("service", "代理服务", "&#128268;")
-        ]),
-        new("高级设置",
-        [
-            new NavItem("security", "安全设置", "&#128274;"),
-            new NavItem("p2p", "P2P 穿透", "&#127760;")
-        ]),
-        new("管理",
-        [
-            new NavItem("server", "服务端管理", "&#128421;"),
-            new NavItem("history", "变更历史", "&#128196;")
-        ])
-    ];
-
-    private void OnItemClick(string page)
-    {
-        NavService.NavigateTo(page);
-    }
-}

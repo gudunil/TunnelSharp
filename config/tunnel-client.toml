@@ -1,10 +1,30 @@
 [client]
+log_level = "info"
+
+[client.ui]
+enabled = true
+bind_addr = "127.0.0.1"
+bind_port = 7600
+dashboard_user = "admin"
+dashboard_password = "admin123"
+
+[client.connection_policy]
+reconnect_enabled = true
+reconnect_initial_delay = "1s"
+reconnect_max_delay = "60s"
+failover_enabled = true
+health_check_interval = "10s"
+
+[client.p2p]
+enabled = true
+stun_servers = ["stun:stun.l.google.com:19302"]
 
 [[client.servers]]
 name = "default"
 addr = "127.0.0.1"
 port = 7070
 token = "change-me-in-production"
+auto_connect = true
 
 [[client.services]]
 name = "web"

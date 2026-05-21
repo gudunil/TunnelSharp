@@ -84,6 +84,18 @@ public sealed class ClientUiConfig
     /// </summary>
     [TomlPropertyName("bind_port")]
     public int BindPort { get; set; } = 7600;
+
+    /// <summary>
+    /// Dashboard 登录用户名，默认 "admin"
+    /// </summary>
+    [TomlPropertyName("dashboard_user")]
+    public string DashboardUser { get; set; } = "admin";
+
+    /// <summary>
+    /// Dashboard 登录密码，默认 "admin123"
+    /// </summary>
+    [TomlPropertyName("dashboard_password")]
+    public string DashboardPassword { get; set; } = "admin123";
 }
 
 /// <summary>

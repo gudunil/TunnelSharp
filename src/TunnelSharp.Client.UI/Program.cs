@@ -1,31 +1,116 @@
+using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using TunnelSharp.Client.UI.Components;
 using TunnelSharp.Client.UI.Services;
+using TunnelSharp.Shared.Config;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 1. 解析 --config 参数（与 CLI 的 tunnel client --config 对称）
+var configIndex = Array.IndexOf(args, "--config");
+if (configIndex < 0 || configIndex + 1 >= args.Length)
+{
+    Console.Error.WriteLine("Usage: tunnel-client-ui --config <path-to-toml>");
+    return;
+}
+
+var configPath = Path.GetFullPath(args[configIndex + 1]);
+if (!File.Exists(configPath))
+{
+    // 尝试相对于解决方案根目录解析
+    var slnRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+    var altPath = Path.Combine(slnRoot, args[configIndex + 1]);
+    if (File.Exists(altPath))
+        configPath = altPath;
+    else
+    {
+        Console.Error.WriteLine($"Config file not found: {configPath}");
+        return;
+    }
+}
+
+// 2. 从 TOML 加载配置（复用 Shared 的 TomlConfigProvider，与 CLI 相同）
+var tomlProvider = new TomlConfigProvider();
+var clientConfig = tomlProvider.LoadClientConfig(configPath);
+
+// 3. 配置 Kestrel 监听 Ui.BindAddr:BindPort
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Listen(
+        IPAddress.Parse(clientConfig.Client.Ui.BindAddr),
+        clientConfig.Client.Ui.BindPort);
+});
+
+// 4. 注册 Blazor Server
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddHttpClient<ApiClientService>(client =>
-{
-    client.BaseAddress = new Uri("http://localhost:7600");
-    client.Timeout = TimeSpan.FromSeconds(30);
-});
+// 5. 注册服务（全部 Singleton）
+builder.Services.AddSingleton(clientConfig);
+builder.Services.AddSingleton(clientConfig.Client);
+builder.Services.AddSingleton(tomlProvider);
+builder.Services.AddSingleton(sp => new ClientConfigService(tomlProvider, clientConfig, configPath));
+builder.Services.AddSingleton<ClientActivityLogService>();
+builder.Services.AddSingleton<ClientHostService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ClientHostService>());
+builder.Services.AddSingleton<ClientDashboardService>();
+builder.Services.AddSingleton<ClientAuthService>();
 
-builder.Services.AddSingleton<NavigationService>();
+// 6. 配置 Cookie 认证
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.LogoutPath = "/logout";
+        options.ExpireTimeSpan = TimeSpan.FromHours(24);
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
 
 var app = builder.Build();
 
+// 7. 配置中间件管道
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    app.UseHsts();
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
 app.UseAntiforgery();
 app.MapStaticAssets();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+// 8. 登录/登出端点（Blazor Server 组件无法直接操作 HttpContext，通过 minimal API 处理）
+app.MapPost("/api/login", async (HttpContext http, ClientAuthService auth) =>
+{
+    var form = await http.Request.ReadFormAsync();
+    var username = form["username"].ToString();
+    var password = form["password"].ToString();
+
+    if (!auth.ValidateCredentials(username, password))
+    {
+        http.Response.Redirect("/login?error=1");
+        return;
+    }
+
+    var claims = new[] { new Claim(ClaimTypes.Name, username) };
+    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    var principal = new ClaimsPrincipal(identity);
+    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+    http.Response.Redirect("/");
+});
+
+app.MapGet("/logout", async (HttpContext http) =>
+{
+    await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    http.Response.Redirect("/login");
+});
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

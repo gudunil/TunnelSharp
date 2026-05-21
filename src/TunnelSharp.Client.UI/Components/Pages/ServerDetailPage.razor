@@ -1,227 +1,145 @@
 @page "/server/{ServerName}"
-@using TunnelSharp.Shared.ServerManagement
-@using TunnelSharp.Shared.Events
-@inject ApiClientService ApiClient
-@inject NavigationService NavService
+@inject ClientHostService HostService
+@inject ClientDashboardService DashboardService
+@inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PageTitle>@(ServerName) - 服务器详情 - TunnelSharp</PageTitle>
+<PageTitle>@(ServerName) - Server Detail - TunnelSharp</PageTitle>
 
-<div class="server-detail-page">
-    <div class="page-header mb-4">
-        <div class="d-flex align-items-center gap-3">
-            <button class="btn btn-outline-secondary" @onclick="NavigateBack" title="返回服务器列表">
-                <span>&#8592;</span> 返回列表
-            </button>
-            <div>
-                <h2 class="page-title mb-0">&#128421; @ServerName</h2>
-                <p class="page-description text-muted mb-0">服务器详细信息</p>
-            </div>
+<h3 class="mb-4">
+    <a href="/servers" class="text-decoration-none text-muted me-2"><i class="oi oi-arrow-left"></i></a>
+    @ServerName
+</h3>
+
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center my-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
         </div>
     </div>
-
-    @if (isLoading)
-    {
-        <div class="d-flex justify-content-center my-5">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">加载中...</span>
-            </div>
-        </div>
-    }
-    else if (server == null)
-    {
-        <div class="alert alert-danger" role="alert">
-                <strong>错误：</strong> 未找到服务器 <strong>@ServerName</strong>
-            </div>
-        <button class="btn btn-primary" @onclick="NavigateBack">
-            <span class="me-1">&#8592;</span> 返回服务器列表
-        </button>
-    }
-    else if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-            @errorMessage
-            <button type="button" class="btn-close" @onclick="ClearError" aria-label="Close"></button>
-        </div>
-    }
-    else
-    {
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">&#128203; 基本信息</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">名称</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <strong>@server.Name</strong>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">地址</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <code>@server.Address</code>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">端口</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <span class="badge bg-secondary">@server.Port</span>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">优先级</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <span class="badge bg-info">@server.Priority</span>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">传输类型</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <span class="badge @(GetTransportBadgeClass(server.TransportType))">
-                                    @server.TransportType.ToUpper()
-                                </span>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">连接状态</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <ServerStatusIndicator State="server.ConnectionState" />
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">自动连接</label>
-                            </div>
-                            <div class="col-sm-8">
-                                @(server.AutoConnect ? "是" : "否")
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">加密模式</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <code class="small">@server.NoisePattern</code>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">&#128200; 运行状态</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">活跃连接数</label>
-                            </div>
-                            <div class="col-sm-8">
-                                <span class="display-6 fw-bold">@server.ActiveConnections</span>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-sm-4">
-                                <label class="text-muted small">运行时间</label>
-                            </div>
-                            <div class="col-sm-8">
-                                @FormatUptime(server.Uptime)
-                            </div>
-                        </div>
-                        @if (server.ConnectionState == ServerConnectionState.Connected)
-                        {
-                            <div class="mt-3">
-                                <HealthGauge LatencyMs="healthData?.LatencyMs ?? server.LatencyMs" PacketLoss="healthData?.PacketLoss ?? server.PacketLoss" Status="currentHealthStatus" />
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="alert alert-info mt-3">
-                                服务器未连接，暂无运行状态数据
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-
-            @if (server.ConnectionState == ServerConnectionState.Connected && latencyHistory.Any())
-            {
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">&#128202; 延迟历史</h5>
-                        </div>
-                        <div class="card-body">
-                            <LatencyChart LatencyHistory="latencyHistory" />
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-
-        <div class="mt-4 d-flex gap-2">
-            @if (server.ConnectionState == ServerConnectionState.Connected)
-            {
-                <button class="btn btn-warning" @onclick="DisconnectAsync" disabled="@operationInProgress">
-                    @(operationInProgress ? "操作中..." : "断开连接")
-                </button>
-            }
-            else if (server.ConnectionState == ServerConnectionState.Disconnected ||
-                     server.ConnectionState == ServerConnectionState.Failed)
-            {
-                <button class="btn btn-success" @onclick="ConnectAsync" disabled="@operationInProgress">
-                    @(operationInProgress ? "操作中..." : "连接服务器")
-                </button>
-            }
-            <button class="btn btn-danger" @onclick="ConfirmDelete">
-                删除服务器
-            </button>
-        </div>
-    }
-</div>
-
-@if (showDeleteConfirm)
+}
+else if (server == null)
 {
-    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" @onclick="CancelDelete">
-        <div class="modal-dialog modal-dialog-centered" @onclick:stopPropagation="true">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title text-danger">确认删除</h5>
-                    <button type="button" class="btn-close" @onclick="CancelDelete" aria-label="Close"></button>
+    <div class="alert alert-danger" role="alert">
+        <strong>错误：</strong> 未找到服务端 <strong>@ServerName</strong>
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <br />@errorMessage
+        }
+    </div>
+    <button class="btn btn-primary" @onclick="NavigateBack">
+        <i class="oi oi-arrow-left me-1"></i> 返回服务端列表
+    </button>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Basic Info</h5>
                 </div>
-                <div class="modal-body">
-                    <p>确定要删除服务器 <strong>@ServerName</strong> 吗？</p>
-                    <p class="text-muted small">此操作不可撤销。</p>
-                    @if (!string.IsNullOrEmpty(deleteErrorMessage))
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">Name</td>
+                                <td><strong>@server.Name</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Address</td>
+                                <td><code>@server.Address:@server.Port</code></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Priority</td>
+                                <td><span class="badge bg-info">@server.Priority</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Transport</td>
+                                <td><span class="badge @(UiHelpers.GetTransportBadgeClass(server.TransportType))">@server.TransportType.ToUpper()</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Status</td>
+                                <td><ServerStatusIndicator State="server.State" /></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Auto Connect</td>
+                                <td>@(server.AutoConnect ? "Yes" : "No")</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Encryption</td>
+                                <td><code class="small">@server.NoisePattern</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Runtime Status</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">Active Connections</td>
+                                <td><span class="display-6 fw-bold">@server.ActiveConnections</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Uptime</td>
+                                <td>@FormatUptime(server.Uptime)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    @if (server.State == ServerConnectionState.Connected)
                     {
-                        <div class="alert alert-danger">@deleteErrorMessage</div>
+                        <div class="mt-3">
+                            <HealthGauge LatencyMs="server.LatencyMs" PacketLoss="server.PacketLoss" Status="currentHealthStatus" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mt-3">
+                            服务端未连接，暂无运行状态数据。
+                        </div>
                     }
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @onclick="CancelDelete">取消</button>
-                    <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@isDeleting">
-                        @(isDeleting ? "删除中..." : "确认删除")
-                    </button>
-                </div>
             </div>
         </div>
+
+        @if (server.State == ServerConnectionState.Connected && latencyHistory.Any())
+        {
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Latency History</h5>
+                    </div>
+                    <div class="card-body">
+                        <LatencyChart LatencyHistory="latencyHistory" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        @if (server.State == ServerConnectionState.Connected)
+        {
+            <button class="btn btn-warning" @onclick="DisconnectAsync" disabled="@operationInProgress">
+                @(operationInProgress ? "操作中..." : "断开连接")
+            </button>
+        }
+        else if (server.State == ServerConnectionState.Disconnected ||
+                 server.State == ServerConnectionState.Failed)
+        {
+            <button class="btn btn-success" @onclick="ConnectAsync" disabled="@operationInProgress">
+                @(operationInProgress ? "操作中..." : "连接")
+            </button>
+        }
     </div>
 }
 
@@ -229,16 +147,12 @@
     [Parameter]
     public string ServerName { get; set; } = string.Empty;
 
-    private ServerConfig? server;
-    private ServerHealthInfo? healthData;
+    private ServerViewModel? server;
     private HealthStatus currentHealthStatus = HealthStatus.Unknown;
     private List<double> latencyHistory = [];
     private bool isLoading;
     private string errorMessage = string.Empty;
     private bool operationInProgress;
-    private bool showDeleteConfirm;
-    private bool isDeleting;
-    private string deleteErrorMessage = string.Empty;
     private PeriodicTimer? refreshTimer;
     private CancellationTokenSource? refreshCts;
 
@@ -248,28 +162,31 @@
         StartAutoRefresh();
     }
 
-    private async Task LoadServerDetailAsync()
+    private async Task LoadServerDetailAsync(bool isRefresh = false)
     {
-        isLoading = true;
-        errorMessage = string.Empty;
+        if (!isRefresh)
+            isLoading = true;
         try
         {
-            var servers = await ApiClient.GetServersAsync();
-            server = servers.FirstOrDefault(s => s.Name == ServerName);
+            if (!DashboardService.GetSnapshotAsync().IsCompleted)
+                await DashboardService.GetSnapshotAsync();
+            server = DashboardService.GetServerViewModels().FirstOrDefault(s => s.Name == ServerName);
 
             if (server != null)
             {
-                healthData = await ApiClient.GetServerHealthAsync(ServerName);
                 UpdateHealthStatus();
-            }
-            else
-            {
-                errorMessage = $"服务器 {ServerName} 不存在";
+
+                if (server.State == ServerConnectionState.Connected)
+                {
+                    latencyHistory.Add(server.LatencyMs);
+                    if (latencyHistory.Count > 60)
+                        latencyHistory.RemoveAt(0);
+                }
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"加载服务器信息失败: {ex.Message}";
+            errorMessage = $"Failed to load server data: {ex.Message}";
         }
         finally
         {
@@ -277,63 +194,31 @@
         }
     }
 
-    private async Task RefreshHealthAsync()
-    {
-        try
-        {
-            if (server != null && server.ConnectionState == ServerConnectionState.Connected)
-            {
-                healthData = await ApiClient.GetServerHealthAsync(ServerName);
-                UpdateHealthStatus();
-
-                if (healthData != null)
-                {
-                    latencyHistory.Add(healthData.LatencyMs);
-                    if (latencyHistory.Count > 60)
-                    {
-                        latencyHistory.RemoveAt(0);
-                    }
-                }
-            }
-        }
-        catch
-        {
-        }
-    }
-
     private void UpdateHealthStatus()
     {
-        if (healthData == null)
+        if (server == null)
         {
             currentHealthStatus = HealthStatus.Unknown;
             return;
         }
 
-        var latency = healthData.LatencyMs;
-        var packetLoss = server?.PacketLoss ?? 0;
+        var latency = server.LatencyMs;
+        var packetLoss = server.PacketLoss;
 
         if (latency < 50 && packetLoss < 0.01)
-        {
             currentHealthStatus = HealthStatus.Healthy;
-        }
         else if (latency < 150 && packetLoss < 0.05)
-        {
             currentHealthStatus = HealthStatus.Warning;
-        }
         else if (latency < 300 && packetLoss < 0.1)
-        {
             currentHealthStatus = HealthStatus.Degraded;
-        }
         else
-        {
             currentHealthStatus = HealthStatus.Unhealthy;
-        }
     }
 
     private void StartAutoRefresh()
     {
         refreshCts = new CancellationTokenSource();
-        refreshTimer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        refreshTimer = new PeriodicTimer(TimeSpan.FromSeconds(5));
         _ = Task.Run(async () =>
         {
             while (await refreshTimer.WaitForNextTickAsync(refreshCts.Token))
@@ -342,7 +227,7 @@
                 {
                     if (!isLoading && !operationInProgress)
                     {
-                        await RefreshHealthAsync();
+                        await LoadServerDetailAsync(isRefresh: true);
                         StateHasChanged();
                     }
                 });
@@ -355,15 +240,9 @@
         operationInProgress = true;
         try
         {
-            var success = await ApiClient.ConnectServerAsync(ServerName);
-            if (success)
-            {
-                await LoadServerDetailAsync();
-            }
-            else
-            {
-                errorMessage = "连接服务器失败，请重试";
-            }
+            await HostService.AppReady;
+            await HostService.App.ServerManager!.ConnectAsync(ServerName, CancellationToken.None);
+            await LoadServerDetailAsync();
         }
         finally
         {
@@ -376,15 +255,9 @@
         operationInProgress = true;
         try
         {
-            var success = await ApiClient.DisconnectServerAsync(ServerName);
-            if (success)
-            {
-                await LoadServerDetailAsync();
-            }
-            else
-            {
-                errorMessage = "断开连接失败，请重试";
-            }
+            await HostService.AppReady;
+            await HostService.App.ServerManager!.DisconnectAsync(ServerName, CancellationToken.None);
+            await LoadServerDetailAsync();
         }
         finally
         {
@@ -392,90 +265,25 @@
         }
     }
 
-    private void ConfirmDelete()
-    {
-        deleteErrorMessage = string.Empty;
-        showDeleteConfirm = true;
-    }
-
-    private void CancelDelete()
-    {
-        showDeleteConfirm = false;
-        deleteErrorMessage = string.Empty;
-    }
-
-    private async Task DeleteAsync()
-    {
-        isDeleting = true;
-        deleteErrorMessage = string.Empty;
-        try
-        {
-            var success = await ApiClient.DeleteServerAsync(ServerName);
-            if (success)
-            {
-                NavigateBack();
-            }
-            else
-            {
-                deleteErrorMessage = "删除服务器失败，请重试";
-            }
-        }
-        catch (Exception ex)
-        {
-            deleteErrorMessage = $"删除异常: {ex.Message}";
-        }
-        finally
-        {
-            isDeleting = false;
-        }
-    }
-
     private void NavigateBack()
     {
-        NavService.NavigateTo("/servers");
-    }
-
-    private void ClearError()
-    {
-        errorMessage = string.Empty;
-    }
-
-    private static string GetTransportBadgeClass(string transportType)
-    {
-        return transportType.ToLower() switch
-        {
-            "tcp" => "bg-info",
-            "quic" => "bg-success",
-            "tls" => "bg-warning",
-            _ => "bg-secondary"
-        };
+        Navigation.NavigateTo("/servers");
     }
 
     private static string FormatUptime(TimeSpan? uptime)
     {
-        if (!uptime.HasValue) return "未连接";
-
+        if (!uptime.HasValue) return "Not connected";
         var ts = uptime.Value;
-        if (ts.TotalDays >= 1)
-        {
-            return $"{(int)ts.TotalDays} 天 {ts.Hours} 小时 {ts.Minutes} 分钟";
-        }
-        if (ts.TotalHours >= 1)
-        {
-            return $"{(int)ts.TotalHours} 小时 {ts.Minutes} 分钟";
-        }
-        if (ts.TotalMinutes >= 1)
-        {
-            return $"{(int)ts.TotalMinutes} 分钟";
-        }
-        return $"{(int)ts.TotalSeconds} 秒";
+        if (ts.TotalHours >= 1) return $"{(int)ts.TotalHours}h {ts.Minutes}m";
+        if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes}m {ts.Seconds}s";
+        return $"{(int)ts.TotalSeconds}s";
     }
 
-    public async ValueTask DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         refreshCts?.Cancel();
         refreshCts?.Dispose();
         refreshTimer?.Dispose();
-        await ValueTask.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 }
