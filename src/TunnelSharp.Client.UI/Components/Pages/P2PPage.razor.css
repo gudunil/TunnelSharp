@@ -1,0 +1,16 @@
+.stun-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.stun-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.stun-input {
+    flex: 1;
+}

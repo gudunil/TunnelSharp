@@ -1,0 +1,13 @@
+[server]
+bind_addr = "0.0.0.0"
+bind_port = 7070
+dashboard_addr = "0.0.0.0"
+dashboard_port = 7500
+dashboard_user = "admin"
+dashboard_password = "admin123"
+
+[server.auth]
+token = "change-me-in-production"
+
+[logging]
+level = "information"

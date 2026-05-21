@@ -1,0 +1,168 @@
+@page "/user-controller"
+@implements IDisposable
+@inject ClientSessionService SessionService
+@inject ServerHostService HostService
+@rendermode InteractiveServer
+
+<PageTitle>User Controller - TunnelSharp Management</PageTitle>
+
+<h3 class="mb-4">User Management</h3>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Connected Clients</h5>
+        <span class="badge bg-primary">@clients.Count Active Sessions</span>
+    </div>
+    <div class="card-body">
+        @if (clients.Count == 0)
+        {
+            <div class="text-center text-muted py-4">
+                No active client sessions
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Client ID</th>
+                        <th>Connected At</th>
+                        <th>Session Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in clients)
+                    {
+                        <tr>
+                            <td><code>@client.ClientId</code></td>
+                            <td>@client.ConnectedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>@FormatDuration(client.SessionDuration)</td>
+                            <td>
+                                <span class="badge @(client.Status == "Connected" ? "bg-success" : "bg-secondary")">
+                                    @client.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if (client.Status == "Connected")
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DisconnectClient(client.ClientId)">
+                                        Disconnect
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Session Statistics</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tbody>
+                        <tr>
+                            <td>Total Sessions</td>
+                            <td><strong>@SessionService.TotalSessionsToday</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Peak Concurrent</td>
+                            <td><strong>@peakConnections</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Server Info</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tbody>
+                        <tr>
+                            <td>Active Connections</td>
+                            <td><strong>@activeConnections</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Active Listeners</td>
+                            <td><strong>@activeListeners</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<ClientSessionInfo> clients = [];
+    private long peakConnections;
+    private int activeConnections;
+    private int activeListeners;
+    private PeriodicTimer? _timer;
+    private CancellationTokenSource _cts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        RefreshData();
+        _timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        _ = TimerLoop();
+    }
+
+    private async Task TimerLoop()
+    {
+        while (_timer != null && await _timer.WaitForNextTickAsync(_cts.Token))
+        {
+            RefreshData();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void RefreshData()
+    {
+        clients = SessionService.GetAllSessions().ToList();
+        try
+        {
+            var snapshot = HostService.Server.ProxyMonitor.GetSnapshot();
+            peakConnections = snapshot.PeakConnections;
+            activeConnections = HostService.Server.ActiveControlConnectionCount;
+            activeListeners = HostService.Server.ActiveProxyListenerCount;
+        }
+        catch
+        {
+            // Server not ready
+        }
+    }
+
+    private async Task DisconnectClient(string clientId)
+    {
+        await SessionService.DisconnectClientAsync(clientId);
+        RefreshData();
+    }
+
+    private static string FormatDuration(TimeSpan ts) =>
+        ts.TotalHours >= 1
+            ? $"{(int)ts.TotalHours}h {ts.Minutes}m"
+            : ts.TotalMinutes >= 1
+                ? $"{(int)ts.TotalMinutes}m {ts.Seconds}s"
+                : $"{ts.Seconds}s";
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+        _timer?.Dispose();
+    }
+}

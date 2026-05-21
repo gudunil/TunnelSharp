@@ -1,0 +1,288 @@
+@page "/service"
+@inject ApiClientService ApiClient
+@inject NavigationService NavService
+@rendermode InteractiveServer
+
+@{
+    NavService.NavigateTo("service");
+}
+
+<PageTitle>代理服务 - TunnelSharp</PageTitle>
+
+<div class="service-page">
+    <div class="page-header">
+        <h2 class="page-title">&#128260; 代理服务</h2>
+        <p class="page-description">管理本地转发代理配置</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-indicator">加载中...</div>
+    }
+    else
+    {
+        <div class="service-content">
+            <div class="service-list-card">
+                <h3 class="card-title">&#128203; 代理列表</h3>
+                @if (services.Count == 0)
+                {
+                    <div class="empty-state">暂无代理服务，请添加新服务</div>
+                }
+                else
+                {
+                    <table class="service-table">
+                        <thead>
+                            <tr>
+                                <th>服务名称</th>
+                                <th>类型</th>
+                                <th>本地端口</th>
+                                <th>远程端口</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var svc in services)
+                            {
+                                <tr class="@(svc.Enabled ? "" : "row-disabled")">
+                                    <td>@svc.Name</td>
+                                    <td><span class="badge-type badge-@svc.Type.ToLower()">@svc.Type.ToUpper()</span></td>
+                                    <td>@svc.LocalPort</td>
+                                    <td>@(svc.RemotePort?.ToString() ?? "-")</td>
+                                    <td>
+                                        <span class="status-indicator @(svc.Enabled ? "status-enabled" : "status-disabled")">
+                                            @(svc.Enabled ? "启用" : "禁用")
+                                        </span>
+                                    </td>
+                                    <td class="action-cell">
+                                        <button class="btn-icon btn-edit" @onclick="() => EditService(svc)" title="编辑">&#9998;</button>
+                                        <button class="btn-icon btn-toggle" @onclick="() => ToggleService(svc)" title="@(svc.Enabled ? "禁用" : "启用")">
+                                            @(svc.Enabled ? "&#128274;" : "&#128275;")
+                                        </button>
+                                        <button class="btn-icon btn-delete" @onclick="() => DeleteService(svc)" title="删除">&#128465;</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+            <div class="service-form-card">
+                <h3 class="card-title">@(isEditing ? "编辑服务" : "添加新服务")</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="svcName">服务名称</label>
+                        <input id="svcName" type="text" class="form-input" @bind="formName" placeholder="my-service" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="svcType">服务类型</label>
+                        <select id="svcType" class="form-select" @bind="formType">
+                            <option value="tcp">TCP</option>
+                            <option value="udp">UDP</option>
+                            <option value="http">HTTP</option>
+                            <option value="https">HTTPS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="svcLocalPort">本地端口</label>
+                        <input id="svcLocalPort" type="number" class="form-input" @bind="formLocalPort" min="1" max="65535" placeholder="8080" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="svcRemotePort">远程端口 (可选)</label>
+                        <input id="svcRemotePort" type="number" class="form-input" @bind="formRemotePort" min="1" max="65535" placeholder="留空自动分配" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="svcBindAddr">绑定地址</label>
+                        <input id="svcBindAddr" type="text" class="form-input" @bind="formLocalAddress" placeholder="127.0.0.1" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="svcCustomDomain">自定义域名</label>
+                        <input id="svcCustomDomain" type="text" class="form-input" @bind="formCustomDomain" placeholder="myapp.example.com" />
+                    </div>
+                </div>
+                <div class="form-group form-group-toggle">
+                    <label class="form-label">启用服务</label>
+                    <div class="toggle-container">
+                        <input id="svcEnabled" type="checkbox" class="form-toggle" @bind="formEnabled" />
+                        <label for="svcEnabled" class="toggle-label">@(formEnabled ? "启用" : "禁用")</label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" @onclick="SaveServiceAsync" disabled="@(isSaving)">
+                        @(isSaving ? "保存中..." : (isEditing ? "更新服务" : "添加服务"))
+                    </button>
+                    @if (isEditing)
+                    {
+                        <button class="btn btn-secondary" @onclick="CancelEdit">取消编辑</button>
+                    }
+                </div>
+
+                @if (!string.IsNullOrEmpty(statusMessage))
+                {
+                    <div class="status-message @(isSuccess ? "status-success" : "status-error")">
+                        @statusMessage
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoading;
+    private bool isSaving;
+    private string statusMessage = string.Empty;
+    private bool isSuccess;
+
+    private List<ServiceConfig> services = [];
+    private bool isEditing;
+    private string editingName = string.Empty;
+
+    private string formName = string.Empty;
+    private string formType = "tcp";
+    private int formLocalPort;
+    private int? formRemotePort;
+    private string formLocalAddress = "127.0.0.1";
+    private string formCustomDomain = string.Empty;
+    private bool formEnabled = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        try
+        {
+            services = await ApiClient.GetServicesAsync();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void EditService(ServiceConfig svc)
+    {
+        isEditing = true;
+        editingName = svc.Name;
+        formName = svc.Name;
+        formType = svc.Type;
+        formLocalPort = svc.LocalPort;
+        formRemotePort = svc.RemotePort;
+        formLocalAddress = svc.LocalAddress ?? "127.0.0.1";
+        formCustomDomain = string.Empty;
+        formEnabled = svc.Enabled;
+    }
+
+    private void CancelEdit()
+    {
+        isEditing = false;
+        editingName = string.Empty;
+        ClearForm();
+    }
+
+    private async Task ToggleService(ServiceConfig svc)
+    {
+        var updated = new ServiceConfig
+        {
+            Name = svc.Name,
+            Type = svc.Type,
+            LocalPort = svc.LocalPort,
+            RemotePort = svc.RemotePort,
+            LocalAddress = svc.LocalAddress,
+            Enabled = !svc.Enabled
+        };
+        var success = await ApiClient.UpdateServiceAsync(updated);
+        if (success)
+        {
+            services = await ApiClient.GetServicesAsync();
+        }
+    }
+
+    private async Task DeleteService(ServiceConfig svc)
+    {
+        var success = await ApiClient.DeleteServiceAsync(svc.Name);
+        if (success)
+        {
+            services = await ApiClient.GetServicesAsync();
+            if (isEditing && editingName == svc.Name)
+            {
+                CancelEdit();
+            }
+        }
+    }
+
+    private async Task SaveServiceAsync()
+    {
+        if (string.IsNullOrWhiteSpace(formName))
+        {
+            statusMessage = "服务名称不能为空";
+            isSuccess = false;
+            return;
+        }
+        if (formLocalPort < 1 || formLocalPort > 65535)
+        {
+            statusMessage = "本地端口无效";
+            isSuccess = false;
+            return;
+        }
+
+        isSaving = true;
+        try
+        {
+            var service = new ServiceConfig
+            {
+                Name = formName,
+                Type = formType,
+                LocalPort = formLocalPort,
+                RemotePort = formRemotePort,
+                LocalAddress = formLocalAddress,
+                Enabled = formEnabled
+            };
+
+            bool success;
+            if (isEditing)
+            {
+                success = await ApiClient.UpdateServiceAsync(service);
+            }
+            else
+            {
+                success = await ApiClient.AddServiceAsync(service);
+            }
+
+            if (success)
+            {
+                services = await ApiClient.GetServicesAsync();
+                ClearForm();
+                isEditing = false;
+                editingName = string.Empty;
+                isSuccess = true;
+                statusMessage = isEditing ? "服务已更新" : "服务已添加";
+            }
+            else
+            {
+                isSuccess = false;
+                statusMessage = "操作失败，请重试";
+            }
+        }
+        catch (Exception ex)
+        {
+            isSuccess = false;
+            statusMessage = $"操作异常: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void ClearForm()
+    {
+        formName = string.Empty;
+        formType = "tcp";
+        formLocalPort = 0;
+        formRemotePort = null;
+        formLocalAddress = "127.0.0.1";
+        formCustomDomain = string.Empty;
+        formEnabled = true;
+    }
+}

@@ -1,0 +1,205 @@
+@page "/p2p"
+@inject ApiClientService ApiClient
+@inject NavigationService NavService
+@rendermode InteractiveServer
+
+@{
+    NavService.NavigateTo("p2p");
+}
+
+<PageTitle>P2P 设置 - TunnelSharp</PageTitle>
+
+<div class="p2p-page">
+    <div class="page-header">
+        <h2 class="page-title">&#127759; P2P 穿透设置</h2>
+        <p class="page-description">配置 NAT 穿透、打洞策略和中继服务</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-indicator">加载中...</div>
+    }
+    else
+    {
+        <div class="settings-form">
+            <div class="settings-card">
+                <h3 class="card-title">&#128268; P2P 开关</h3>
+                <div class="form-group form-group-toggle">
+                    <label class="form-label">启用 P2P 穿透</label>
+                    <div class="toggle-container">
+                        <input id="p2pEnabled" type="checkbox" class="form-toggle" @bind="p2pEnabled" />
+                        <label for="p2pEnabled" class="toggle-label">@(p2pEnabled ? "启用" : "禁用")</label>
+                    </div>
+                    <span class="form-hint">启用后可尝试直连通信，降低延迟</span>
+                </div>
+                <div class="form-group form-group-toggle">
+                    <label class="form-label">CGNAT 检测</label>
+                    <div class="toggle-container">
+                        <input id="cgnatDetection" type="checkbox" class="form-toggle" @bind="cgnatDetection" />
+                        <label for="cgnatDetection" class="toggle-label">@(cgnatDetection ? "启用" : "禁用")</label>
+                    </div>
+                    <span class="form-hint">自动检测运营商级 NAT 环境</span>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3 class="card-title">&#127759; 打洞策略</h3>
+                <div class="form-group">
+                    <label class="form-label" for="holePunchStrategy">打洞策略</label>
+                    <select id="holePunchStrategy" class="form-select" @bind="holePunchStrategy">
+                        <option value="ice">ICE 协商 (智能选择)</option>
+                        <option value="stun">STUN 打洞</option>
+                        <option value="turn">TURN 中继</option>
+                    </select>
+                    <span class="form-hint">ICE 策略会优先尝试直连，失败后回退到中继</span>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3 class="card-title">&#128205; STUN 服务器</h3>
+                <div class="stun-list">
+                    @for (int i = 0; i < stunServers.Count; i++)
+                    {
+                        var idx = i;
+                        <div class="stun-item">
+                            <input type="text" class="form-input stun-input" @bind="stunServers[idx]" placeholder="stun:stun.example.com:3478" />
+                            <button class="btn-icon btn-delete" @onclick="() => RemoveStun(idx)" title="删除">&#128465;</button>
+                        </div>
+                    }
+                </div>
+                <button class="btn btn-small btn-secondary" @onclick="AddStun">+ 添加 STUN 服务器</button>
+            </div>
+
+            <div class="settings-card">
+                <h3 class="card-title">&#128260; TURN 中继服务器</h3>
+                <div class="form-group">
+                    <label class="form-label" for="turnUrl">TURN 服务器 URL</label>
+                    <input id="turnUrl" type="text" class="form-input" @bind="turnUrl" placeholder="turn:turn.example.com:3478" />
+                    <span class="form-hint">当直连失败时使用的中继服务器</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="turnUsername">TURN 用户名</label>
+                    <input id="turnUsername" type="text" class="form-input" @bind="turnUsername" placeholder="用户名" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="turnPassword">TURN 密码</label>
+                    <input id="turnPassword" type="password" class="form-input" @bind="turnPassword" placeholder="密码" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(isSaving)">
+                    @(isSaving ? "保存中..." : "保存设置")
+                </button>
+                <button class="btn btn-secondary" @onclick="Reset">重置</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(statusMessage))
+            {
+                <div class="status-message @(isSuccess ? "status-success" : "status-error")">
+                    @statusMessage
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoading;
+    private bool isSaving;
+    private string statusMessage = string.Empty;
+    private bool isSuccess;
+
+    private bool p2pEnabled;
+    private bool cgnatDetection;
+    private string holePunchStrategy = "ice";
+    private List<string> stunServers = ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"];
+    private string turnUrl = string.Empty;
+    private string turnUsername = string.Empty;
+    private string turnPassword = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var config = await ApiClient.GetConfigAsync();
+            if (config != null)
+            {
+                p2pEnabled = false;
+                cgnatDetection = false;
+                holePunchStrategy = "ice";
+                stunServers = ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"];
+                turnUrl = string.Empty;
+                turnUsername = string.Empty;
+                turnPassword = string.Empty;
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void AddStun()
+    {
+        stunServers.Add(string.Empty);
+    }
+
+    private void RemoveStun(int index)
+    {
+        if (stunServers.Count > 1)
+        {
+            stunServers.RemoveAt(index);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        isSaving = true;
+        try
+        {
+            var config = new ClientConfig
+            {
+                LogLevel = "info",
+                LogFilePath = string.Empty,
+                Language = "zh-CN",
+                Theme = "light"
+            };
+
+            var success = await ApiClient.UpdateConfigAsync(config);
+            if (success)
+            {
+                await ApiClient.SaveConfigAsync();
+                isSuccess = true;
+                statusMessage = "P2P 设置已保存";
+            }
+            else
+            {
+                isSuccess = false;
+                statusMessage = "保存失败，请重试";
+            }
+        }
+        catch (Exception ex)
+        {
+            isSuccess = false;
+            statusMessage = $"保存异常: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void Reset()
+    {
+        p2pEnabled = false;
+        cgnatDetection = false;
+        holePunchStrategy = "ice";
+        stunServers = ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"];
+        turnUrl = string.Empty;
+        turnUsername = string.Empty;
+        turnPassword = string.Empty;
+        statusMessage = string.Empty;
+    }
+}

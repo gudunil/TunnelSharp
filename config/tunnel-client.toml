@@ -1,0 +1,18 @@
+[client]
+
+[[client.servers]]
+name = "default"
+addr = "127.0.0.1"
+port = 7070
+token = "change-me-in-production"
+
+[[client.services]]
+name = "web"
+type = "tcp"
+local_addr = "127.0.0.1"
+local_port = 3000
+bind_addr = "0.0.0.0"
+bind_port = 8080
+
+[logging]
+level = "information"

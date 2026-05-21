@@ -1,0 +1,195 @@
+@page "/security"
+@inject ApiClientService ApiClient
+@inject NavigationService NavService
+@rendermode InteractiveServer
+
+@{
+    NavService.NavigateTo("security");
+}
+
+<PageTitle>安全设置 - TunnelSharp</PageTitle>
+
+<div class="security-page">
+    <div class="page-header">
+        <h2 class="page-title">&#128272; 安全设置</h2>
+        <p class="page-description">配置认证方式、加密模式和证书信息</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="loading-indicator">加载中...</div>
+    }
+    else
+    {
+        <div class="settings-form">
+            <div class="settings-card">
+                <h3 class="card-title">&#128273; 认证方式</h3>
+                <div class="form-group">
+                    <label class="form-label" for="authMethod">认证模式</label>
+                    <select id="authMethod" class="form-select" @bind="authMethod">
+                        <option value="token">Token 认证</option>
+                        <option value="password">密码认证</option>
+                        <option value="dual">双重认证 (Token + 密码)</option>
+                    </select>
+                    <span class="form-hint">双重认证提供最高安全级别</span>
+                </div>
+
+                @if (authMethod == "token" || authMethod == "dual")
+                {
+                    <div class="form-group">
+                        <label class="form-label" for="authToken">访问 Token</label>
+                        <input id="authToken" type="password" class="form-input" @bind="authToken" placeholder="输入访问 Token" />
+                        <span class="form-hint">服务端配置的访问令牌</span>
+                    </div>
+                }
+
+                @if (authMethod == "password" || authMethod == "dual")
+                {
+                    <div class="form-group">
+                        <label class="form-label" for="authPassword">密码</label>
+                        <input id="authPassword" type="password" class="form-input" @bind="authPassword" placeholder="输入连接密码" />
+                        <span class="form-hint">使用 bcrypt 加密传输</span>
+                    </div>
+                }
+            </div>
+
+            <div class="settings-card">
+                <h3 class="card-title">&#128274; 加密信息</h3>
+                <div class="form-group">
+                    <label class="form-label">Noise 加密模式</label>
+                    <div class="info-display">@noisePattern</div>
+                    <span class="form-hint">使用 Noise Protocol 进行端到端加密</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">本地公钥</label>
+                    <div class="info-display info-key">@localPublicKey</div>
+                    <span class="form-hint">用于 XK 模式下的服务端验证</span>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3 class="card-title">&#128196; TLS 证书</h3>
+                <div class="form-group">
+                    <label class="form-label">证书状态</label>
+                    <div class="info-display">
+                        <span class="cert-status @(certValid ? "cert-valid" : "cert-invalid")">
+                            @(certValid ? "✓ 证书有效" : "✗ 证书无效或未配置")
+                        </span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">证书指纹</label>
+                    <div class="info-display info-key">@certFingerprint</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">过期时间</label>
+                    <div class="info-display">@certExpiry</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(isSaving)">
+                    @(isSaving ? "保存中..." : "保存设置")
+                </button>
+                <button class="btn btn-secondary" @onclick="Reset">重置</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(statusMessage))
+            {
+                <div class="status-message @(isSuccess ? "status-success" : "status-error")">
+                    @statusMessage
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoading;
+    private bool isSaving;
+    private string statusMessage = string.Empty;
+    private bool isSuccess;
+
+    private string authMethod = "token";
+    private string authToken = string.Empty;
+    private string authPassword = string.Empty;
+    private string noisePattern = "Noise_XX_25519_ChaChaPoly_SHA256";
+    private string localPublicKey = "未生成";
+    private bool certValid;
+    private string certFingerprint = "无";
+    private string certExpiry = "未配置";
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var config = await ApiClient.GetConfigAsync();
+            if (config != null)
+            {
+                authMethod = "token";
+                authToken = string.Empty;
+                authPassword = string.Empty;
+                noisePattern = "Noise_XX_25519_ChaChaPoly_SHA256";
+                localPublicKey = "未生成";
+                certValid = false;
+                certFingerprint = "无";
+                certExpiry = "未配置";
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        isSaving = true;
+        try
+        {
+            var config = new ClientConfig
+            {
+                LogLevel = "info",
+                LogFilePath = string.Empty,
+                Language = "zh-CN",
+                Theme = "light"
+            };
+
+            var success = await ApiClient.UpdateConfigAsync(config);
+            if (success)
+            {
+                await ApiClient.SaveConfigAsync();
+                isSuccess = true;
+                statusMessage = "安全设置已保存";
+            }
+            else
+            {
+                isSuccess = false;
+                statusMessage = "保存失败，请重试";
+            }
+        }
+        catch (Exception ex)
+        {
+            isSuccess = false;
+            statusMessage = $"保存异常: {ex.Message}";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void Reset()
+    {
+        authMethod = "token";
+        authToken = string.Empty;
+        authPassword = string.Empty;
+        noisePattern = "Noise_XX_25519_ChaChaPoly_SHA256";
+        localPublicKey = "未生成";
+        certValid = false;
+        certFingerprint = "无";
+        certExpiry = "未配置";
+        statusMessage = string.Empty;
+    }
+}

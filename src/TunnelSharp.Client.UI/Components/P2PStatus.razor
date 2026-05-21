@@ -1,0 +1,76 @@
+@namespace TunnelSharp.Client.UI.Components
+
+<div class="p2p-status">
+    <div class="p2p-status-header">
+        <span class="p2p-status-icon @(IsEnabled ? "status-active" : "status-inactive")">
+            @(IsEnabled ? "&#9889;" : "&#128721;")
+        </span>
+        <span class="p2p-status-label">@(IsEnabled ? "P2P 已启用" : "P2P 已禁用")</span>
+    </div>
+
+    @if (IsEnabled)
+    {
+        <div class="p2p-status-details">
+            @if (!string.IsNullOrEmpty(CurrentMode))
+            {
+                <div class="p2p-detail-row">
+                    <span class="detail-label">当前模式:</span>
+                    <span class="detail-value">@CurrentMode</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(ConnectedPeer))
+            {
+                <div class="p2p-detail-row">
+                    <span class="detail-label">已连接节点:</span>
+                    <span class="detail-value">@ConnectedPeer</span>
+                </div>
+            }
+            @if (LatencyMs > 0)
+            {
+                <div class="p2p-detail-row">
+                    <span class="detail-label">延迟:</span>
+                    <span class="detail-value">@LatencyMs ms</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(RelayServer))
+            {
+                <div class="p2p-detail-row">
+                    <span class="detail-label">中继服务器:</span>
+                    <span class="detail-value">@RelayServer</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// P2P 是否已启用
+    /// </summary>
+    [Parameter]
+    public bool IsEnabled { get; set; }
+
+    /// <summary>
+    /// 当前连接模式 (direct/stun/turn)
+    /// </summary>
+    [Parameter]
+    public string? CurrentMode { get; set; }
+
+    /// <summary>
+    /// 已连接的节点地址
+    /// </summary>
+    [Parameter]
+    public string? ConnectedPeer { get; set; }
+
+    /// <summary>
+    /// 延迟（毫秒）
+    /// </summary>
+    [Parameter]
+    public int LatencyMs { get; set; }
+
+    /// <summary>
+    /// 中继服务器地址
+    /// </summary>
+    [Parameter]
+    public string? RelayServer { get; set; }
+}

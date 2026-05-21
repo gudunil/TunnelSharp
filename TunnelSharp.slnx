@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TunnelSharp.Cli/TunnelSharp.Cli.csproj" />
+    <Project Path="src/TunnelSharp.Client.UI/TunnelSharp.Client.UI.csproj" />
+    <Project Path="src/TunnelSharp.Client/TunnelSharp.Client.csproj" />
+    <Project Path="src/TunnelSharp.Management.UI/TunnelSharp.Management.UI.csproj" />
+    <Project Path="src/TunnelSharp.Server/TunnelSharp.Server.csproj" />
+    <Project Path="src/TunnelSharp.Shared/TunnelSharp.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TunnelSharp.Benchmarks/TunnelSharp.Benchmarks.csproj" />
+    <Project Path="tests/TunnelSharp.Client.Tests/TunnelSharp.Client.Tests.csproj" />
+    <Project Path="tests/TunnelSharp.Server.Tests/TunnelSharp.Server.Tests.csproj" />
+    <Project Path="tests/TunnelSharp.Shared.Tests/TunnelSharp.Shared.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,204 @@
+@page "/"
+@implements IDisposable
+@inject DashboardService DashboardService
+@rendermode InteractiveServer
+
+<PageTitle>Dashboard - TunnelSharp Management</PageTitle>
+
+<h3 class="mb-4">Dashboard</h3>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Active Connections</h6>
+                        <h2 class="mb-0">@activeConnections</h2>
+                    </div>
+                    <i class="oi oi-people display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Data Transferred</h6>
+                        <h2 class="mb-0">@totalDataTransferred</h2>
+                    </div>
+                    <i class="oi oi-transfer display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Active Services</h6>
+                        <h2 class="mb-0">@activeServices</h2>
+                    </div>
+                    <i class="oi oi-list-rich display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-warning text-white h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Server Health</h6>
+                        <h2 class="mb-0">@serverHealthStatus</h2>
+                    </div>
+                    <i class="oi oi-heart display-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Server Statistics</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <tbody>
+                        <tr>
+                            <td>Uptime</td>
+                            <td>@uptime</td>
+                        </tr>
+                        <tr>
+                            <td>Peak Connections</td>
+                            <td>@peakConnections</td>
+                        </tr>
+                        <tr>
+                            <td>Total Connections</td>
+                            <td>@totalConnections</td>
+                        </tr>
+                        <tr>
+                            <td>Active Listeners</td>
+                            <td>@activeListeners</td>
+                        </tr>
+                        <tr>
+                            <td>Error Rate</td>
+                            <td>@errorRate</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                @if (recentActivities.Count == 0)
+                {
+                    <p class="text-muted">No recent activity</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var activity in recentActivities)
+                        {
+                            <li class="list-group-item">
+                                <small class="text-muted">@FormatTime(activity.Timestamp)</small>
+                                <p class="mb-0">@activity.Message</p>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int activeConnections;
+    private string totalDataTransferred = "0 B";
+    private int activeServices;
+    private string serverHealthStatus = "Healthy";
+    private string uptime = "0h 0m";
+    private long peakConnections;
+    private long totalConnections;
+    private int activeListeners;
+    private string errorRate = "0%";
+    private List<ActivityLogEntry> recentActivities = [];
+    private PeriodicTimer? _timer;
+    private CancellationTokenSource _cts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        RefreshData();
+        _timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        _ = TimerLoop();
+    }
+
+    private async Task TimerLoop()
+    {
+        while (_timer != null && await _timer.WaitForNextTickAsync(_cts.Token))
+        {
+            RefreshData();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void RefreshData()
+    {
+        try
+        {
+            var snapshot = DashboardService.GetSnapshot();
+            activeConnections = snapshot.ActiveConnections;
+            totalDataTransferred = FormatBytes(snapshot.BytesSent + snapshot.BytesReceived);
+            activeServices = snapshot.ActiveServices;
+            activeListeners = snapshot.ActiveListeners;
+            peakConnections = snapshot.PeakConnections;
+            totalConnections = snapshot.TotalConnections;
+            errorRate = snapshot.ErrorRate.ToString("P1");
+            uptime = FormatUptime(snapshot.Uptime);
+            serverHealthStatus = snapshot.ErrorRate < 0.05 ? "Healthy" : "Degraded";
+            recentActivities = snapshot.RecentActivities;
+        }
+        catch
+        {
+            // Server not ready yet
+        }
+    }
+
+    private static string FormatBytes(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024.0:F1} KB",
+        < 1024 * 1024 * 1024 => $"{bytes / (1024.0 * 1024):F1} MB",
+        _ => $"{bytes / (1024.0 * 1024 * 1024):F1} GB"
+    };
+
+    private static string FormatUptime(TimeSpan ts) =>
+        ts.TotalHours >= 1
+            ? $"{(int)ts.TotalHours}h {ts.Minutes}m"
+            : $"{ts.Minutes}m {ts.Seconds}s";
+
+    private static string FormatTime(DateTime utc) =>
+        utc.ToString("HH:mm:ss");
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+        _timer?.Dispose();
+    }
+}

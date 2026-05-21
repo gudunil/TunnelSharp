@@ -1,0 +1,48 @@
+@inject NavigationService NavService
+
+<nav class="sidebar-nav">
+    @foreach (var category in Categories)
+    {
+        <div class="nav-category">
+            <div class="category-title">@category.Title</div>
+            @foreach (var item in category.Items)
+            {
+                <div class="nav-item @(NavService.IsCurrentPage(item.Page) ? "active" : "")"
+                     @onclick="() => OnItemClick(item.Page)">
+                    <span class="nav-icon" aria-hidden="true">@item.Icon</span>
+                    <span class="nav-label">@item.Label</span>
+                </div>
+            }
+        </div>
+    }
+</nav>
+
+@code {
+    private sealed record NavItem(string Page, string Label, string Icon);
+    private sealed record NavCategory(string Title, List<NavItem> Items);
+
+    private List<NavCategory> Categories { get; } =
+    [
+        new("系统设置",
+        [
+            new NavItem("system", "系统参数", "&#9881;"),
+            new NavItem("connection", "连接设置", "&#128279;"),
+            new NavItem("service", "代理服务", "&#128268;")
+        ]),
+        new("高级设置",
+        [
+            new NavItem("security", "安全设置", "&#128274;"),
+            new NavItem("p2p", "P2P 穿透", "&#127760;")
+        ]),
+        new("管理",
+        [
+            new NavItem("server", "服务端管理", "&#128421;"),
+            new NavItem("history", "变更历史", "&#128196;")
+        ])
+    ];
+
+    private void OnItemClick(string page)
+    {
+        NavService.NavigateTo(page);
+    }
+}

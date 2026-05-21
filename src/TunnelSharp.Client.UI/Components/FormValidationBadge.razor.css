@@ -1,0 +1,19 @@
+.validation-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 4px;
+    line-height: 1;
+}
+
+.validation-badge-success {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.validation-badge-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}

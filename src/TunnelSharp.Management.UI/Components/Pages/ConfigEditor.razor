@@ -1,0 +1,129 @@
+@page "/config-editor"
+@inject ConfigService ConfigService
+@rendermode InteractiveServer
+
+<PageTitle>Config Editor - TunnelSharp Management</PageTitle>
+
+<h3 class="mb-4">Configuration Editor</h3>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert @(isError ? "alert-danger" : "alert-success") alert-dismissible" role="alert">
+        @statusMessage
+        <button type="button" class="btn-close" @onclick="() => statusMessage = null"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Server Configuration</h5>
+            </div>
+            <div class="card-body">
+                <EditForm Model="configModel" OnValidSubmit="HandleSave">
+                    <div class="mb-3">
+                        <label class="form-label">Bind Address</label>
+                        <input type="text" class="form-control" @bind="configModel.BindAddr" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bind Port</label>
+                        <input type="number" class="form-control" @bind="configModel.BindPort" min="1" max="65535" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Auth Token</label>
+                        <input type="text" class="form-control" @bind="configModel.AuthToken" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Log Level</label>
+                        <select class="form-control" @bind="configModel.LogLevel">
+                            <option value="trace">Trace</option>
+                            <option value="debug">Debug</option>
+                            <option value="info">Info</option>
+                            <option value="warn">Warn</option>
+                            <option value="error">Error</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Dashboard Port</label>
+                        <input type="number" class="form-control" @bind="configModel.DashboardPort" min="1" max="65535" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Configuration</button>
+                        <button type="button" class="btn btn-secondary" @onclick="LoadCurrentConfig">Reset</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">TOML Preview</h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-dark text-light p-3 rounded" style="max-height: 500px; overflow-y: auto;"><code>@tomlPreview</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ConfigFormModel configModel = new();
+    private string tomlPreview = "";
+    private string? statusMessage;
+    private bool isError;
+
+    protected override void OnInitialized()
+    {
+        LoadCurrentConfig();
+    }
+
+    private void LoadCurrentConfig()
+    {
+        var config = ConfigService.GetCurrentConfig();
+        configModel = new ConfigFormModel
+        {
+            BindAddr = config.Server.BindAddr,
+            BindPort = config.Server.BindPort,
+            AuthToken = config.Server.Auth?.Token ?? "",
+            LogLevel = config.Server.LogLevel,
+            DashboardPort = config.Server.DashboardPort,
+        };
+        tomlPreview = ConfigService.GetCurrentToml();
+    }
+
+    private async Task HandleSave()
+    {
+        try
+        {
+            var config = ConfigService.GetCurrentConfig();
+            config.Server.BindAddr = configModel.BindAddr;
+            config.Server.BindPort = configModel.BindPort;
+            config.Server.LogLevel = configModel.LogLevel;
+            config.Server.DashboardPort = configModel.DashboardPort;
+            if (config.Server.Auth != null)
+                config.Server.Auth.Token = configModel.AuthToken;
+
+            await ConfigService.SaveAsync(config);
+            tomlPreview = ConfigService.GetCurrentToml();
+            statusMessage = "Configuration saved successfully. Restart the server to apply changes.";
+            isError = false;
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Failed to save: {ex.Message}";
+            isError = true;
+        }
+    }
+
+    private sealed class ConfigFormModel
+    {
+        public string BindAddr { get; set; } = "0.0.0.0";
+        public int BindPort { get; set; } = 7000;
+        public string AuthToken { get; set; } = "";
+        public string LogLevel { get; set; } = "info";
+        public int DashboardPort { get; set; } = 7500;
+    }
+}

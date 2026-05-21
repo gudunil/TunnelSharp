@@ -1,0 +1,33 @@
+@namespace TunnelSharp.Client.UI.Components
+
+<div class="config-diff p-3 border rounded">
+    <div class="fw-bold mb-2">Configuration Diff</div>
+
+    @if (string.IsNullOrEmpty(Diff))
+    {
+        <div class="text-muted fst-italic">No changes to display</div>
+    }
+    else
+    {
+        <pre class="diff-content p-2" style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; font-family: monospace; font-size: 0.875rem; overflow-x: auto;">
+            @foreach (var line in Diff!.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                <span class="diff-line" style="display: block; color: @GetLineColor(line);">
+                    @line
+                </span>
+            }
+        </pre>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Diff { get; set; }
+
+    private string GetLineColor(string line)
+    {
+        if (line.StartsWith("+")) return "#198754";
+        if (line.StartsWith("-")) return "#dc3545";
+        return "#212529";
+    }
+}

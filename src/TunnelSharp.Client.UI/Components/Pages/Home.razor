@@ -1,0 +1,74 @@
+@page "/"
+@inject NavigationService NavService
+
+@{
+    NavService.NavigateTo("home");
+}
+
+<div class="home-page">
+    <div class="welcome-banner">
+        <div class="banner-icon">&#128640;</div>
+        <h2 class="banner-title">欢迎使用 TunnelSharp</h2>
+        <p class="banner-subtitle">高性能内网穿透配置管理平台</p>
+    </div>
+
+    <div class="quick-stats">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-primary">&#128279;</div>
+            <div class="stat-info">
+                <div class="stat-value">0</div>
+                <div class="stat-label">已连接服务器</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-success">&#128268;</div>
+            <div class="stat-info">
+                <div class="stat-value">0</div>
+                <div class="stat-label">活跃代理</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-warning">&#9889;</div>
+            <div class="stat-info">
+                <div class="stat-value">0ms</div>
+                <div class="stat-label">平均延迟</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-danger">&#9888;&#65039;</div>
+            <div class="stat-info">
+                <div class="stat-value">0</div>
+                <div class="stat-label">活跃告警</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <h3 class="section-title">快捷操作</h3>
+        <div class="actions-grid">
+            <div class="action-card" @onclick="NavigateToSystem">
+                <span class="action-icon">&#9881;</span>
+                <span class="action-label">系统设置</span>
+            </div>
+            <div class="action-card" @onclick="NavigateToConnection">
+                <span class="action-icon">&#128279;</span>
+                <span class="action-label">连接管理</span>
+            </div>
+            <div class="action-card" @onclick="NavigateToService">
+                <span class="action-icon">&#128268;</span>
+                <span class="action-label">代理服务</span>
+            </div>
+            <div class="action-card" @onclick="NavigateToSecurity">
+                <span class="action-icon">&#128274;</span>
+                <span class="action-label">安全设置</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void NavigateToSystem() => NavService.NavigateTo("/system");
+    private void NavigateToConnection() => NavService.NavigateTo("/connection");
+    private void NavigateToService() => NavService.NavigateTo("/services");
+    private void NavigateToSecurity() => NavService.NavigateTo("/security");
+}

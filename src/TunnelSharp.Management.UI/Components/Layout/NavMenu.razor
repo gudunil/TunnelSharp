@@ -1,0 +1,30 @@
+<nav class="flex-column bg-dark text-white p-3" style="min-height: 100vh; width: 250px;">
+    <div class="mb-4">
+        <h5 class="text-white">TunnelSharp</h5>
+        <small class="text-muted">Management UI</small>
+    </div>
+    
+    <nav class="nav flex-column">
+        <NavLink class="nav-link text-white" href="/" Match="NavLinkMatch.All">
+            <span class="oi oi-dashboard me-2" aria-hidden="true"></span> Dashboard
+        </NavLink>
+
+        <NavLink class="nav-link text-white" href="/config-editor">
+            <span class="oi oi-wrench me-2" aria-hidden="true"></span> Config Editor
+        </NavLink>
+
+        <NavLink class="nav-link text-white" href="/service-manager">
+            <span class="oi oi-list-rich me-2" aria-hidden="true"></span> Service Manager
+        </NavLink>
+
+        <NavLink class="nav-link text-white" href="/user-controller">
+            <span class="oi oi-people me-2" aria-hidden="true"></span> User Controller
+        </NavLink>
+    </nav>
+
+    <div class="mt-auto pt-3 border-top border-secondary">
+        <a class="nav-link text-white-50" href="/logout">
+            <span class="oi oi-account-logout me-2" aria-hidden="true"></span> Logout
+        </a>
+    </div>
+</nav>

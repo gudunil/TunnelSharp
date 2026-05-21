@@ -1,0 +1,463 @@
+@page "/servers"
+@using TunnelSharp.Shared.ServerManagement
+@inject ApiClientService ApiClient
+@inject NavigationService NavService
+@rendermode InteractiveServer
+
+<PageTitle>服务器列表 - TunnelSharp</PageTitle>
+
+<div class="server-list-page">
+    <div class="page-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title mb-0">&#128374; 服务器管理</h2>
+            <p class="page-description text-muted mb-0">管理和连接远程隧道服务器</p>
+        </div>
+        <button class="btn btn-primary" @onclick="ShowAddServerModal">
+            <span class="me-1">+</span> 添加服务器
+        </button>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="d-flex justify-content-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" @onclick="ClearError" aria-label="Close"></button>
+        </div>
+        <div class="d-flex justify-content-center my-3">
+            <button class="btn btn-outline-primary" @onclick="LoadServersAsync">
+                <span class="me-1">&#8635;</span> 重新加载
+            </button>
+        </div>
+    }
+    else if (!servers.Any())
+    {
+        <div class="text-center my-5">
+            <div class="display-1 text-muted mb-3">&#128433;</div>
+            <h4 class="text-muted">暂无服务器</h4>
+            <p class="text-muted mb-4">请添加服务器以开始使用</p>
+            <button class="btn btn-primary btn-lg" @onclick="ShowAddServerModal">
+                <span class="me-2">+</span> 添加服务器
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">名称</th>
+                        <th scope="col">地址</th>
+                        <th scope="col">端口</th>
+                        <th scope="col">优先级</th>
+                        <th scope="col">传输类型</th>
+                        <th scope="col">连接状态</th>
+                        <th scope="col">延迟</th>
+                        <th scope="col">活跃连接</th>
+                        <th scope="col" class="text-center">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var server in servers)
+                    {
+                        <tr class="@(server.Name == selectedServerName ? "table-primary" : "")">
+                            <td>
+                                <a href="/server/@Uri.EscapeDataString(server.Name)" class="text-decoration-none fw-bold" @onclick="() => NavigateToDetail(server.Name)">
+                                    @server.Name
+                                </a>
+                            </td>
+                            <td>@server.Address</td>
+                            <td>@server.Port</td>
+                            <td>
+                                <span class="badge bg-secondary">@server.Priority</span>
+                            </td>
+                            <td>
+                                <span class="badge @(GetTransportBadgeClass(server.TransportType))">
+                                    @server.TransportType.ToUpper()
+                                </span>
+                            </td>
+                            <td>
+                                <ServerStatusIndicator State="server.ConnectionState" />
+                            </td>
+                            <td>
+                                @if (server.ConnectionState == ServerConnectionState.Connected)
+                                {
+                                    <span class="@(GetLatencyColor(server.LatencyMs))">
+                                        @server.LatencyMs.ToString("F0") ms
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@server.ActiveConnections</td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    @if (server.ConnectionState == ServerConnectionState.Connected)
+                                    {
+                                        <button class="btn btn-outline-warning" @onclick="() => DisconnectAsync(server.Name)" disabled="@operationInProgress">
+                                            @(operationInProgress ? "操作中..." : "断开")
+                                        </button>
+                                    }
+                                    else if (server.ConnectionState == ServerConnectionState.Disconnected ||
+                                             server.ConnectionState == ServerConnectionState.Failed)
+                                    {
+                                        <button class="btn btn-outline-success" @onclick="() => ConnectAsync(server.Name)" disabled="@operationInProgress">
+                                            @(operationInProgress ? "操作中..." : "连接")
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-secondary" disabled>
+                                            连接中...
+                                        </button>
+                                    }
+                                    <button class="btn btn-outline-danger" @onclick="() => ConfirmDelete(server.Name)" disabled="@operationInProgress">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (showAddModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" @onclick="CloseAddServerModal">
+        <div class="modal-dialog modal-dialog-centered" @onclick:stopPropagation="true">
+            <div class="modal-content">
+                <form @onsubmit="AddServerAsync">
+                    <div class="modal-header">
+                        <h5 class="modal-title">添加服务器</h5>
+                        <button type="button" class="btn-close" @onclick="CloseAddServerModal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" @bind="newServer.Name" placeholder="例如：primary" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">地址 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" @bind="newServer.Address" placeholder="例如：my-server.com 或 10.0.0.1" required />
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">端口</label>
+                                <input type="number" class="form-control" @bind="newServer.Port" min="1" max="65535" placeholder="7000" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">优先级</label>
+                                <input type="number" class="form-control" @bind="newServer.Priority" min="1" max="100" placeholder="1" />
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">传输类型</label>
+                            <select class="form-select" @bind="newServer.TransportType">
+                                <option value="tcp">TCP</option>
+                                <option value="quic">QUIC</option>
+                                <option value="tls">TLS</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">认证 Token</label>
+                            <input type="password" class="form-control" @bind="newServer.Token" placeholder="认证令牌" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Noise 加密模式</label>
+                            <select class="form-select" @bind="newServer.NoisePattern">
+                                <option value="Noise_XX_25519_ChaChaPoly_SHA256">Noise XX 模式</option>
+                                <option value="Noise_XK_25519_ChaChaPoly_SHA256">Noise XK 模式</option>
+                            </select>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" @bind="newServer.AutoConnect" id="autoConnectCheck" />
+                            <label class="form-check-label" for="autoConnectCheck">
+                                启动时自动连接
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseAddServerModal">取消</button>
+                        <button type="submit" class="btn btn-primary" disabled="@isAdding">
+                            @(isAdding ? "添加中..." : "添加")
+                        </button>
+                    </div>
+                </form>
+                @if (!string.IsNullOrEmpty(addErrorMessage))
+                {
+                    <div class="alert alert-danger m-3 mb-0">@addErrorMessage</div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@if (showDeleteConfirm)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" @onclick="CancelDelete">
+        <div class="modal-dialog modal-dialog-centered" @onclick:stopPropagation="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">确认删除</h5>
+                    <button type="button" class="btn-close" @onclick="CancelDelete" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除服务器 <strong>@deleteTargetName</strong> 吗？</p>
+                    <p class="text-muted small">此操作不可撤销。</p>
+                    @if (!string.IsNullOrEmpty(deleteErrorMessage))
+                    {
+                        <div class="alert alert-danger">@deleteErrorMessage</div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CancelDelete">取消</button>
+                    <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@isDeleting">
+                        @(isDeleting ? "删除中..." : "确认删除")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ServerConfig> servers = [];
+    private bool isLoading;
+    private string errorMessage = string.Empty;
+    private bool showAddModal;
+    private bool isAdding;
+    private string addErrorMessage = string.Empty;
+    private ServerConfig newServer = new();
+    private bool showDeleteConfirm;
+    private string deleteTargetName = string.Empty;
+    private bool isDeleting;
+    private string deleteErrorMessage = string.Empty;
+    private bool operationInProgress;
+    private string selectedServerName = string.Empty;
+    private PeriodicTimer? refreshTimer;
+    private CancellationTokenSource? refreshCts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadServersAsync();
+        StartAutoRefresh();
+    }
+
+    private async Task LoadServersAsync()
+    {
+        isLoading = true;
+        errorMessage = string.Empty;
+        try
+        {
+            servers = await ApiClient.GetServersAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"加载服务器列表失败: {ex.Message}";
+            servers = [];
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void StartAutoRefresh()
+    {
+        refreshCts = new CancellationTokenSource();
+        refreshTimer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        _ = Task.Run(async () =>
+        {
+            while (await refreshTimer.WaitForNextTickAsync(refreshCts.Token))
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (!isLoading && !operationInProgress)
+                    {
+                        await LoadServersAsync();
+                        StateHasChanged();
+                    }
+                });
+            }
+        });
+    }
+
+    private void ShowAddServerModal()
+    {
+        newServer = new ServerConfig { Port = 7000, Priority = 1, TransportType = "tcp", AutoConnect = true };
+        addErrorMessage = string.Empty;
+        showAddModal = true;
+    }
+
+    private void CloseAddServerModal()
+    {
+        showAddModal = false;
+    }
+
+    private async Task AddServerAsync()
+    {
+        if (string.IsNullOrWhiteSpace(newServer.Name) || string.IsNullOrWhiteSpace(newServer.Address))
+        {
+            addErrorMessage = "名称和地址不能为空";
+            return;
+        }
+
+        isAdding = true;
+        addErrorMessage = string.Empty;
+        try
+        {
+            var success = await ApiClient.AddServerAsync(newServer);
+            if (success)
+            {
+                CloseAddServerModal();
+                await LoadServersAsync();
+            }
+            else
+            {
+                addErrorMessage = "添加服务器失败，请重试";
+            }
+        }
+        catch (Exception ex)
+        {
+            addErrorMessage = $"添加异常: {ex.Message}";
+        }
+        finally
+        {
+            isAdding = false;
+        }
+    }
+
+    private void ConfirmDelete(string serverName)
+    {
+        deleteTargetName = serverName;
+        deleteErrorMessage = string.Empty;
+        showDeleteConfirm = true;
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteConfirm = false;
+        deleteTargetName = string.Empty;
+        deleteErrorMessage = string.Empty;
+    }
+
+    private async Task DeleteAsync()
+    {
+        isDeleting = true;
+        deleteErrorMessage = string.Empty;
+        operationInProgress = true;
+        try
+        {
+            var success = await ApiClient.DeleteServerAsync(deleteTargetName);
+            if (success)
+            {
+                CancelDelete();
+                await LoadServersAsync();
+            }
+            else
+            {
+                deleteErrorMessage = "删除服务器失败，请重试";
+            }
+        }
+        catch (Exception ex)
+        {
+            deleteErrorMessage = $"删除异常: {ex.Message}";
+        }
+        finally
+        {
+            isDeleting = false;
+            operationInProgress = false;
+        }
+    }
+
+    private async Task ConnectAsync(string serverName)
+    {
+        operationInProgress = true;
+        try
+        {
+            var success = await ApiClient.ConnectServerAsync(serverName);
+            if (success)
+            {
+                await LoadServersAsync();
+            }
+            else
+            {
+                errorMessage = "连接服务器失败，请重试";
+            }
+        }
+        finally
+        {
+            operationInProgress = false;
+        }
+    }
+
+    private async Task DisconnectAsync(string serverName)
+    {
+        operationInProgress = true;
+        try
+        {
+            var success = await ApiClient.DisconnectServerAsync(serverName);
+            if (success)
+            {
+                await LoadServersAsync();
+            }
+            else
+            {
+                errorMessage = "断开连接失败，请重试";
+            }
+        }
+        finally
+        {
+            operationInProgress = false;
+        }
+    }
+
+    private void NavigateToDetail(string serverName)
+    {
+        selectedServerName = serverName;
+    }
+
+    private void ClearError()
+    {
+        errorMessage = string.Empty;
+    }
+
+    private static string GetTransportBadgeClass(string transportType)
+    {
+        return transportType.ToLower() switch
+        {
+            "tcp" => "bg-info",
+            "quic" => "bg-success",
+            "tls" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+
+    private static string GetLatencyColor(double latencyMs)
+    {
+        if (latencyMs < 50) return "text-success";
+        if (latencyMs < 150) return "text-warning";
+        return "text-danger";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        refreshCts?.Cancel();
+        refreshCts?.Dispose();
+        refreshTimer?.Dispose();
+        await ValueTask.CompletedTask;
+    }
+}

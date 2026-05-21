@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tasklist)",
+      "Bash(taskkill //PID 1720 //F)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet run *)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=admin&password=admin123' -c /tmp/cookies.txt -L)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:7500/ -b /tmp/cookies.txt)",
+      "Bash(curl -s -w '\\\\n%{http_code}' -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=wrong&password=wrong' -L)",
+      "Bash(curl -v -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=admin&password=admin123' -c /tmp/cookies.txt -L)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=admin&password=admin123' -c /tmp/cookies.txt)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=wrong&password=wrong')",
+      "Bash(taskkill //F //IM \"TunnelSharp.Management.UI.exe\")"
+    ]
+  },
+  "enabledPlugins": {
+    "dotnet-skills@dotnet-skills": true,
+    "csharp-lsp@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true
+  }
+}

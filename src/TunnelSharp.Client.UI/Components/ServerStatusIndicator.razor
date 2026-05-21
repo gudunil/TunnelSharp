@@ -1,0 +1,57 @@
+@using TunnelSharp.Shared.ServerManagement
+@namespace TunnelSharp.Client.UI.Components
+
+<div class="d-flex align-items-center gap-2">
+    <span class="status-dot" style="background-color: @GetColor(); @GetAnimationStyle()"></span>
+    <span class="status-text">@GetText()</span>
+</div>
+
+@code {
+    [Parameter]
+    public ServerConnectionState State { get; set; }
+
+    private string GetColor() => State switch
+    {
+        ServerConnectionState.Disconnected => "#6c757d",
+        ServerConnectionState.Connecting => "#ffc107",
+        ServerConnectionState.Connected => "#198754",
+        ServerConnectionState.Reconnecting => "#0dcaf0",
+        ServerConnectionState.Failed => "#dc3545",
+        _ => "#6c757d"
+    };
+
+    private string GetText() => State switch
+    {
+        ServerConnectionState.Disconnected => "Disconnected",
+        ServerConnectionState.Connecting => "Connecting...",
+        ServerConnectionState.Connected => "Connected",
+        ServerConnectionState.Reconnecting => "Reconnecting...",
+        ServerConnectionState.Failed => "Failed",
+        _ => "Unknown"
+    };
+
+    private string GetAnimationStyle() => State switch
+    {
+        ServerConnectionState.Connecting => "animation: pulse 1s infinite;",
+        ServerConnectionState.Reconnecting => "animation: pulse 1s infinite;",
+        _ => ""
+    };
+}
+
+<style>
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .status-text {
+        font-size: 0.875rem;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+</style>

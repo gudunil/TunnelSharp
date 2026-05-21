@@ -1,0 +1,34 @@
+@namespace TunnelSharp.Client.UI.Components
+
+<div class="latency-chart p-3 border rounded">
+    <div class="fw-bold mb-3">Latency History</div>
+
+    <div class="chart-container" style="height: 150px; display: flex; align-items: flex-end; gap: 2px;">
+        @foreach (var latency in LatencyHistory)
+        {
+            var height = Math.Min(latency / MaxLatency * 100, 100);
+            var color = latency < 100 ? "#198754" : latency < 200 ? "#ffc107" : latency < 500 ? "#fd7e14" : "#dc3545";
+
+            <div class="chart-bar" style="flex: 1; height: @height%; background-color: @color; min-height: 2px; transition: height 0.2s;" title="@latency.ToString("F1") ms"></div>
+        }
+    </div>
+
+    <div class="d-flex justify-content-between mt-2 small text-muted">
+        <span>Oldest</span>
+        <span>Latest: @LatencyHistory.LastOrDefault().ToString("F1") ms</span>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<double> LatencyHistory { get; set; } = Array.Empty<double>();
+
+    private double MaxLatency
+    {
+        get
+        {
+            var max = LatencyHistory.Any() ? LatencyHistory.Max() : 0;
+            return max > 0 ? max : 100;
+        }
+    }
+}
