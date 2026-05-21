@@ -65,6 +65,14 @@ public sealed class ReconnectWorker
                 return;
             }
 
+            // 已连接的服务端无需重连
+            var server = _manager.GetServer(_serverName);
+            if (server?.State.Current == ServerConnectionState.Connected)
+            {
+                _logger.LogInformation("Server '{ServerName}' is already connected, stopping reconnect", _serverName);
+                return;
+            }
+
             try
             {
                 _logger.LogInformation("Attempting reconnect {Attempt} for server '{ServerName}'", attempt, _serverName);

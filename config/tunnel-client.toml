@@ -12,12 +12,20 @@ dashboard_password = "admin123"
 reconnect_enabled = true
 reconnect_initial_delay = "1s"
 reconnect_max_delay = "60s"
+reconnect_max_attempts = 0
+reconnect_jitter = true
 failover_enabled = true
+failover_threshold = 3
 health_check_interval = "10s"
+health_check_timeout = "5s"
+alert_on_disconnect = true
+alert_on_health_degrade = true
 
 [client.p2p]
 enabled = true
 stun_servers = ["stun:stun.l.google.com:19302"]
+turn_servers = []
+prefer_direct = true
 
 [[client.servers]]
 name = "default"
@@ -33,6 +41,3 @@ local_addr = "127.0.0.1"
 local_port = 3000
 bind_addr = "0.0.0.0"
 bind_port = 8080
-
-[logging]
-level = "information"

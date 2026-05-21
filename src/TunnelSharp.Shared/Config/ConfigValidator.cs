@@ -48,10 +48,6 @@ public sealed class ConfigValidator
         ValidatePort(config.Server.Metrics.BindPort, "server.metrics.bind_port", result);
         ValidateRequired(config.Server.BindAddr, "server.bind_addr", result);
         ValidateAuthConfig(config.Server.Auth, result);
-        foreach (var service in config.Server.Services)
-        {
-            ValidateServiceConfig(service, result);
-        }
         return result;
     }
 

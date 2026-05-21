@@ -310,15 +310,6 @@ public sealed class ConfigHistoryTests : IAsyncDisposable
                 {
                     BindPort = 9090,
                 },
-                Services = new List<ServiceConfig>
-                {
-                    new()
-                    {
-                        Name = "test-service",
-                        BindPort = 8080,
-                        LocalPort = 3000,
-                    },
-                },
             },
         };
     }

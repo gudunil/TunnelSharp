@@ -93,10 +93,11 @@ public sealed class ClientApp : IAsyncDisposable
 
         var connectionPolicy = _config.Client.ConnectionPolicy;
 
-        _serverManager = new ServerConnectionManager(
+        _serverManager = new TunnelServerConnectionManager(
             _eventBus,
             connectionPolicy,
-            _loggerFactory.CreateLogger<ServerConnectionManager>());
+            _config.Client.Services,
+            _loggerFactory);
 
         _alertService = new AlertService(
             _eventBus,
@@ -218,6 +219,11 @@ public sealed class ClientApp : IAsyncDisposable
                 {
                     _logger.LogWarning(ex, "Failed to disconnect from server '{ServerName}'", status.Name);
                 }
+            }
+
+            if (_serverManager is IAsyncDisposable disposableManager)
+            {
+                await disposableManager.DisposeAsync();
             }
         }
 

@@ -66,6 +66,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/login";
         options.LogoutPath = "/logout";
         options.ExpireTimeSpan = TimeSpan.FromHours(24);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.IsEssential = true;
     });
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
@@ -101,7 +105,8 @@ app.MapPost("/api/login", async (HttpContext http, AuthService auth) =>
     var claims = new[] { new Claim(ClaimTypes.Name, username) };
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
     var principal = new ClaimsPrincipal(identity);
-    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
+        new AuthenticationProperties { IsPersistent = true });
 
     http.Response.Redirect("/");
 }).DisableAntiforgery();

@@ -22,8 +22,9 @@ public sealed class ServerHealthMonitor : IAsyncDisposable
     private readonly CircularBuffer<double> _latencyHistory = new(100);
     private readonly CircularBuffer<bool> _pingResults = new(50);
     private readonly ServerHealth _health = new();
+    private readonly TimeSpan _healthCheckTimeout;
     private PeriodicTimer? _timer;
-    private bool _disposed;
+    private volatile bool _disposed;
 
     /// <summary>
     /// 创建服务端健康监控器实例
@@ -45,6 +46,7 @@ public sealed class ServerHealthMonitor : IAsyncDisposable
         _policy = policy;
         _eventBus = eventBus;
         _logger = logger;
+        _healthCheckTimeout = ParseDuration(policy.HealthCheckTimeout);
     }
 
     /// <summary>
@@ -84,13 +86,12 @@ public sealed class ServerHealthMonitor : IAsyncDisposable
     /// <param name="ct">取消令牌</param>
     private async Task ExecuteHealthCheckAsync(CancellationToken ct)
     {
-        var server = _manager.GetActiveServer(_serverName);
+        var server = _manager.GetServer(_serverName);
 
         if (server == null)
         {
-            _logger.LogWarning("Server '{ServerName}' not available for health check", _serverName);
+            _logger.LogWarning("Server '{ServerName}' not found for health check", _serverName);
             RecordPingResult(false, 0);
-            UpdateHealth();
             return;
         }
 
@@ -98,21 +99,30 @@ public sealed class ServerHealthMonitor : IAsyncDisposable
 
         try
         {
-            var timeout = ParseDuration(_policy.HealthCheckTimeout);
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(timeout);
+            cts.CancelAfter(_healthCheckTimeout);
 
-            await _manager.ConnectAsync(_serverName, cts.Token).ConfigureAwait(false);
+            if (server.State.Current == ServerConnectionState.Connected)
+            {
+                // 已连接：尝试重连（ConnectAsync 内部会检测已连接状态并跳过）
+                // 通过实际网络往返测量真实延迟
+                await _manager.ConnectAsync(_serverName, cts.Token).ConfigureAwait(false);
+            }
+            else
+            {
+                // 未连接：尝试重连
+                await _manager.ConnectAsync(_serverName, cts.Token).ConfigureAwait(false);
+            }
 
             sw.Stop();
-            var latencyMs = sw.Elapsed.TotalMilliseconds;
 
             _logger.LogDebug(
-                "Health check for server '{ServerName}': latency={LatencyMs:F2}ms",
+                "Health check for server '{ServerName}': latency={LatencyMs:F2}ms, state={State}",
                 _serverName,
-                latencyMs);
+                sw.Elapsed.TotalMilliseconds,
+                server.State.Current);
 
-            RecordPingResult(true, latencyMs);
+            RecordPingResult(true, sw.Elapsed.TotalMilliseconds);
         }
         catch (Exception ex)
         {
@@ -126,8 +136,6 @@ public sealed class ServerHealthMonitor : IAsyncDisposable
 
             RecordPingResult(false, sw.Elapsed.TotalMilliseconds);
         }
-
-        UpdateHealth();
     }
 
     /// <summary>

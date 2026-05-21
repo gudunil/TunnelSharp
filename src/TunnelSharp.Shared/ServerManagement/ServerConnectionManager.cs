@@ -87,6 +87,12 @@ public class ServerConnectionManager
             throw new ArgumentException($"Server '{name}' not found");
         }
 
+        // 已连接的服务端无需重连
+        if (managed.State.Current == ServerConnectionState.Connected)
+        {
+            return;
+        }
+
         managed.State.TransitionTo(ServerConnectionState.Connecting);
 
         try
@@ -167,6 +173,16 @@ public class ServerConnectionManager
         managed.MarkDisconnected();
         _logger.LogInformation("Server '{ServerName}' disconnected", name);
         await _eventBus.PublishAsync(new ServerDisconnectedEvent(name), ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// 获取指定名称的服务端（任意状态）
+    /// </summary>
+    /// <param name="name">服务端名称</param>
+    /// <returns>ManagedServer 实例，不存在则返回 null</returns>
+    public ManagedServer? GetServer(string name)
+    {
+        return _servers.TryGetValue(name, out var managed) ? managed : null;
     }
 
     /// <summary>

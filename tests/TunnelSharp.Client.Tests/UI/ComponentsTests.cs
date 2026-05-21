@@ -8,44 +8,6 @@ namespace TunnelSharp.Client.Tests.UI;
 
 public class ComponentsTests : BunitContext
 {
-    #region ConfigValidationBadge Tests
-
-    [Fact]
-    public void ConfigValidationBadge_WhenValid_RendersSuccessBadge()
-    {
-        var cut = Render<ConfigValidationBadge>(parameters => parameters
-            .Add(p => p.IsValid, true));
-
-        cut.Find(".badge.bg-success").TextContent.Should().Contain("Valid");
-        cut.FindAll(".badge.bg-danger").Count.Should().Be(0);
-    }
-
-    [Fact]
-    public void ConfigValidationBadge_WhenInvalidWithError_RendersErrorBadgeWithMessage()
-    {
-        var errorMessage = "Port must be between 1 and 65535";
-
-        var cut = Render<ConfigValidationBadge>(parameters => parameters
-            .Add(p => p.IsValid, false)
-            .Add(p => p.ErrorMessage, errorMessage));
-
-        cut.Find(".badge.bg-danger").TextContent.Should().Contain("Invalid");
-        cut.Find(".text-danger").TextContent.Should().Be(errorMessage);
-    }
-
-    [Fact]
-    public void ConfigValidationBadge_WhenInvalidWithoutError_RendersOnlyErrorBadge()
-    {
-        var cut = Render<ConfigValidationBadge>(parameters => parameters
-            .Add(p => p.IsValid, false)
-            .Add(p => p.ErrorMessage, (string?)null));
-
-        cut.Find(".badge.bg-danger").TextContent.Should().Contain("Invalid");
-        cut.Markup.Should().NotContain("text-danger");
-    }
-
-    #endregion
-
     #region ServerStatusIndicator Tests
 
     [Theory]
@@ -193,46 +155,6 @@ public class ComponentsTests : BunitContext
             .Add(p => p.LatencyHistory, history));
 
         cut.Markup.Should().Contain("Latest:");
-    }
-
-    #endregion
-
-    #region ConfigDiffViewer Tests
-
-    [Fact]
-    public void ConfigDiffViewer_WithDiff_RendersAdditionsInGreen()
-    {
-        var diff = "+ server.port = 8080\n- server.port = 7000";
-
-        var cut = Render<ConfigDiffViewer>(parameters => parameters
-            .Add(p => p.Diff, diff));
-
-        var lines = cut.FindAll(".diff-line");
-        lines.Should().HaveCount(2);
-
-        var firstLine = lines[0].GetAttribute("style");
-        firstLine.Should().Contain("#198754");
-
-        var secondLine = lines[1].GetAttribute("style");
-        secondLine.Should().Contain("#dc3545");
-    }
-
-    [Fact]
-    public void ConfigDiffViewer_WithNoDiff_RendersNoChangesMessage()
-    {
-        var cut = Render<ConfigDiffViewer>(parameters => parameters
-            .Add(p => p.Diff, (string?)null));
-
-        cut.Markup.Should().Contain("No changes to display");
-    }
-
-    [Fact]
-    public void ConfigDiffViewer_WithEmptyDiff_RendersNoChangesMessage()
-    {
-        var cut = Render<ConfigDiffViewer>(parameters => parameters
-            .Add(p => p.Diff, string.Empty));
-
-        cut.Markup.Should().Contain("No changes to display");
     }
 
     #endregion

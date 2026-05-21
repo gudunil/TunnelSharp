@@ -25,15 +25,6 @@ public sealed class ConfigValidatorTests
             {
                 BindPort = 9090,
             },
-            Services =
-            [
-                new ServiceConfig
-                {
-                    Name = "web",
-                    BindPort = 8080,
-                    LocalPort = 3000,
-                },
-            ],
         },
     };
 
@@ -217,34 +208,6 @@ public sealed class ConfigValidatorTests
     }
 
     [Fact]
-    public void ValidateServerConfig_WithServiceMissingName_ShouldReturnError()
-    {
-        var config = CreateValidServerConfig();
-        config.Server.Services[0].Name = "";
-
-        var result = _validator.ValidateServerConfig(config);
-
-        result.IsValid.Should().BeFalse();
-        result.Errors.Should().Contain(e =>
-            e.Field == "service.name" &&
-            e.Message.Contains("Service name is required"));
-    }
-
-    [Fact]
-    public void ValidateServerConfig_WithServiceInvalidPort_ShouldReturnError()
-    {
-        var config = CreateValidServerConfig();
-        config.Server.Services[0].BindPort = -1;
-
-        var result = _validator.ValidateServerConfig(config);
-
-        result.IsValid.Should().BeFalse();
-        result.Errors.Should().Contain(e =>
-            e.Field == "service[web].bind_port" &&
-            e.Message.Contains("65535"));
-    }
-
-    [Fact]
     public void ValidateClientConfig_WithNoServers_ShouldReturnError()
     {
         var config = CreateValidClientConfig();
@@ -360,15 +323,6 @@ public sealed class ConfigValidatorTests
                 {
                     BindPort = -1,
                 },
-                Services =
-                [
-                    new ServiceConfig
-                    {
-                        Name = "",
-                        BindPort = -1,
-                        LocalPort = -1,
-                    },
-                ],
             },
         };
 

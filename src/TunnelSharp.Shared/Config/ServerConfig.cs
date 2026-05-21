@@ -57,9 +57,6 @@ public sealed class ServerSection
 
     [TomlPropertyName("relay")]
     public RelayConfig Relay { get; set; } = new();
-
-    [TomlPropertyName("services")]
-    public List<ServiceConfig> Services { get; set; } = [];
 }
 
 public sealed class TransportConfig
