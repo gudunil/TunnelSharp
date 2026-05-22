@@ -37,7 +37,6 @@ TunnelSharp.Management.UI ← Blazor Server 服务端管理界面，内嵌 Tunne
 客户端核心，编排多服务端连接、健康监控、自动重连。
 
 - `ClientApp` 是主编排器，启动后自动连接 `AutoConnect=true` 的服务端
-- REST API 在 `Api/ClientApiService.cs`，端点前缀 `/api/v1/`
 
 ### TunnelSharp.Cli
 

@@ -149,6 +149,7 @@ public sealed class WebSocketProxyManager : IAsyncDisposable
             }
             catch
             {
+                // Expected on proxy connection shutdown
             }
         }
     }

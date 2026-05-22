@@ -42,12 +42,16 @@ public sealed class MetricsCollector : IDisposable
     /// <summary>
     /// 记录连接打开
     /// </summary>
-    public void RecordConnectionOpened() => _connectionsTotal.Add(1);
+    public void RecordConnectionOpened()
+    {
+        _connectionsTotal.Add(1);
+        _connectionsActive.Add(1);
+    }
 
     /// <summary>
     /// 记录连接关闭
     /// </summary>
-    public void RecordConnectionClosed() { }
+    public void RecordConnectionClosed() => _connectionsActive.Add(-1);
 
     /// <summary>
     /// 记录连接错误

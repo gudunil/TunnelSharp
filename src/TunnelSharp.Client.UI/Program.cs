@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using TunnelSharp.Client.UI.Components;
 using TunnelSharp.Client.UI.Services;
+using TunnelSharp.Shared.UI.Services;
 using TunnelSharp.Shared.Config;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,7 +53,7 @@ builder.Services.AddSingleton(clientConfig);
 builder.Services.AddSingleton(clientConfig.Client);
 builder.Services.AddSingleton(tomlProvider);
 builder.Services.AddSingleton(sp => new ClientConfigService(tomlProvider, clientConfig, configPath));
-builder.Services.AddSingleton<ClientActivityLogService>();
+builder.Services.AddSingleton<ActivityLogService>();
 builder.Services.AddSingleton<ClientHostService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ClientHostService>());
 builder.Services.AddSingleton<ClientDashboardService>();

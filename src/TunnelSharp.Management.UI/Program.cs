@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using TunnelSharp.Management.UI.Components;
 using TunnelSharp.Management.UI.Services;
+using TunnelSharp.Shared.UI.Services;
 using TunnelSharp.Shared.Config;
 
 var builder = WebApplication.CreateBuilder(args);

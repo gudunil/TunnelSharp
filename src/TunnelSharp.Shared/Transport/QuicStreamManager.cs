@@ -64,8 +64,8 @@ public sealed class QuicStreamManager : IAsyncDisposable
                 }
             }
         }
-        catch (OperationCanceledException) { }
-        catch (QuicException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (QuicException) { } // Expected on connection shutdown
     }
 
     public bool TryGetStream(uint streamId, out QuicStreamAdapter? stream)

@@ -43,6 +43,7 @@ public static class SocketExtensions
     /// 配置为游戏优化 UDP Socket
     /// </summary>
     /// <param name="socket">目标 Socket</param>
+    [Obsolete("Use UdpOptimizationSelector.ApplyOptimization instead")]
     public static void ConfigureForGame(this Socket socket)
     {
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
@@ -60,6 +61,7 @@ public static class SocketExtensions
     /// 配置为 IoT 优化 UDP Socket
     /// </summary>
     /// <param name="socket">目标 Socket</param>
+    [Obsolete("Use UdpOptimizationSelector.ApplyOptimization instead")]
     public static void ConfigureForIoT(this Socket socket)
     {
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);

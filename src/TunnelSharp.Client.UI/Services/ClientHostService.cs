@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using TunnelSharp.Client.Core;
 using TunnelSharp.Shared.Config;
 using TunnelSharp.Shared.Events;
+using TunnelSharp.Shared.UI.Services;
 
 namespace TunnelSharp.Client.UI.Services;
 
@@ -15,12 +16,12 @@ public sealed class ClientHostService : IHostedService, IAsyncDisposable
 {
     private readonly ClientConfig _config;
     private readonly ILoggerFactory _loggerFactory;
-    private readonly ClientActivityLogService _activityLog;
+    private readonly ActivityLogService _activityLog;
     private ClientApp? _app;
     private readonly TaskCompletionSource _started = new();
     private readonly List<Action> _unsubscribeActions = [];
 
-    public ClientHostService(ClientConfig config, ILoggerFactory loggerFactory, ClientActivityLogService activityLog)
+    public ClientHostService(ClientConfig config, ILoggerFactory loggerFactory, ActivityLogService activityLog)
     {
         _config = config;
         _loggerFactory = loggerFactory;

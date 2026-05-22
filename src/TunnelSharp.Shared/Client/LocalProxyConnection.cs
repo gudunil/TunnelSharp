@@ -50,7 +50,7 @@ public sealed class LocalProxyConnection : IAsyncDisposable
             _socket.Shutdown(SocketShutdown.Both);
             _socket.Close();
         }
-        catch { }
+        catch { } // Expected on connection cleanup
     }
 
     private async Task LocalToRemoteAsync(CancellationToken ct)
@@ -70,7 +70,7 @@ public sealed class LocalProxyConnection : IAsyncDisposable
         {
             _logger.LogDebug(ex, "LocalToRemote: socket closed for stream {StreamId}", _proxyStream.StreamId);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         finally
         {
             ArrayPool<byte>.Shared.Return(buffer);
@@ -80,7 +80,7 @@ public sealed class LocalProxyConnection : IAsyncDisposable
         {
             await _proxyStream.CloseWriteAsync(ct);
         }
-        catch { }
+        catch { } // Expected on connection cleanup
     }
 
     private async Task RemoteToLocalAsync(CancellationToken ct)
@@ -100,7 +100,7 @@ public sealed class LocalProxyConnection : IAsyncDisposable
         {
             _logger.LogDebug(ex, "RemoteToLocal: socket closed for stream {StreamId}", _proxyStream.StreamId);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         finally
         {
             ArrayPool<byte>.Shared.Return(buffer);
@@ -120,7 +120,7 @@ public sealed class LocalProxyConnection : IAsyncDisposable
             _socket.Shutdown(SocketShutdown.Both);
             _socket.Close();
         }
-        catch { }
+        catch { } // Expected on connection cleanup
 
         await _proxyStream.DisposeAsync();
     }

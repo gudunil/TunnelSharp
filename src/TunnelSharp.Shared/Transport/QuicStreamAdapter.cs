@@ -50,9 +50,9 @@ public sealed class QuicStreamAdapter : IAsyncDisposable
                     break;
             }
         }
-        catch (OperationCanceledException) { }
-        catch (QuicException) { }
-        catch (IOException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (QuicException) { } // Expected on connection shutdown
+        catch (IOException) { } // Expected on connection shutdown
         finally
         {
             await _reader.CompleteAsync();
@@ -102,7 +102,7 @@ public sealed class QuicStreamAdapter : IAsyncDisposable
             await _reader.CompleteAsync();
             await _writer.CompleteAsync();
         }
-        catch { }
+        catch { } // Expected on connection shutdown
 
         await _stream.DisposeAsync();
     }

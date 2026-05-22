@@ -189,8 +189,8 @@ public sealed class Socks5Proxy : IAsyncDisposable
                     remoteEndPoint, commandResult.ErrorMessage);
             }
         }
-        catch (OperationCanceledException) { }
-        catch (SocketException) { }
+        catch (OperationCanceledException) { } // Expected on proxy connection shutdown
+        catch (SocketException) { } // Expected on proxy connection shutdown
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Error handling SOCKS5 client {RemoteEndPoint}", remoteEndPoint);
@@ -202,7 +202,7 @@ public sealed class Socks5Proxy : IAsyncDisposable
             if (OnClientDisconnected != null)
                 await OnClientDisconnected(remoteEndPoint, username);
 
-            try { clientSocket.Dispose(); } catch { }
+            try { clientSocket.Dispose(); } catch { } // Expected on proxy connection shutdown
         }
     }
 
@@ -465,9 +465,9 @@ public sealed class Socks5Proxy : IAsyncDisposable
                 await destination.FlushAsync(ct);
             }
         }
-        catch (OperationCanceledException) { }
-        catch (SocketException) { }
-        catch (IOException) { }
+        catch (OperationCanceledException) { } // Expected on proxy connection shutdown
+        catch (SocketException) { } // Expected on proxy connection shutdown
+        catch (IOException) { } // Expected on proxy connection shutdown
         finally
         {
             ArrayPool<byte>.Shared.Return(buffer);

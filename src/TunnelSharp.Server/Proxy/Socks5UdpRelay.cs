@@ -122,8 +122,8 @@ public sealed class Socks5UdpRelay : IAsyncDisposable
                 }
             }
         }
-        catch (OperationCanceledException) { }
-        catch (SocketException) { }
+        catch (OperationCanceledException) { } // Expected on proxy connection shutdown
+        catch (SocketException) { } // Expected on proxy connection shutdown
         finally
         {
             ArrayPool<byte>.Shared.Return(buffer);
@@ -208,7 +208,7 @@ public sealed class Socks5UdpRelay : IAsyncDisposable
         await _cts.CancelAsync();
         _cts.Dispose();
 
-        try { _udpSocket.Dispose(); } catch { }
+        try { _udpSocket.Dispose(); } catch { } // Expected on proxy connection shutdown
 
         foreach (var tunnel in _tunnels.Values)
         {
@@ -265,7 +265,7 @@ public sealed class Socks5UdpRelay : IAsyncDisposable
                     ArrayPool<byte>.Shared.Return(buffer);
                 }
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) { } // Expected on proxy connection shutdown
             catch (Exception ex)
             {
                 _logger?.LogError(ex, "UDP tunnel error for {Client}", _clientEndPoint);

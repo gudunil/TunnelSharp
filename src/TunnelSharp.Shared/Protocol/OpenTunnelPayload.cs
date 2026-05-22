@@ -6,7 +6,7 @@ public sealed class OpenTunnelRequest
 {
     private static readonly HashSet<string> ValidServiceTypes = ["tcp", "udp", "http", "https", "stcp", "xtcp"];
 
-    public string ServiceName { get; init; } = "";
+    public string ServiceName { get; init; } = string.Empty;
     public int BindPort { get; init; }
     public string BindAddr { get; init; } = "0.0.0.0";
     public string ServiceType { get; init; } = "tcp";
@@ -52,7 +52,7 @@ public sealed class OpenTunnelResponse
     public bool Success { get; init; }
     public int ActualPort { get; init; }
     public ErrorCode ErrorCode { get; init; }
-    public string ErrorMessage { get; init; } = "";
+    public string ErrorMessage { get; init; } = string.Empty;
 
     public static OpenTunnelResponse Ok(int actualPort)
     {

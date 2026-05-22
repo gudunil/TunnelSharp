@@ -8,8 +8,8 @@ namespace TunnelSharp.Client.UI.Services;
 /// </summary>
 public sealed class ServerViewModel
 {
-    public string Name { get; init; } = "";
-    public string Address { get; init; } = "";
+    public string Name { get; init; } = string.Empty;
+    public string Address { get; init; } = string.Empty;
     public int Port { get; init; }
     public ServerConnectionState State { get; init; }
     public int Priority { get; init; }
@@ -18,6 +18,6 @@ public sealed class ServerViewModel
     public int ActiveConnections { get; init; }
     public TimeSpan? Uptime { get; init; }
     public string TransportType { get; init; } = "tcp";
-    public string NoisePattern { get; init; } = "";
+    public string NoisePattern { get; init; } = string.Empty;
     public bool AutoConnect { get; init; } = true;
 }

@@ -8,7 +8,7 @@ namespace TunnelSharp.Shared.ServerManagement;
 /// <summary>
 /// 多服务端连接管理器，负责添加、删除、连接、断开服务端，并支持故障转移
 /// </summary>
-public class ServerConnectionManager
+public abstract class ServerConnectionManager
 {
     private readonly ConcurrentDictionary<string, ManagedServer> _servers = new();
     private readonly ConnectionPolicy _policy;

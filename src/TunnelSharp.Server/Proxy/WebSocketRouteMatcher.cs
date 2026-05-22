@@ -30,7 +30,7 @@ public sealed class WebSocketRouteMatcher
     {
         if (_routes.TryGetValue(path, out var exactClientId))
         {
-            return new RouteMatchResult(exactClientId, path, Array.Empty<string>());
+            return new RouteMatchResult(exactClientId, path, []);
         }
 
         foreach (var kvp in _wildcardRoutes)
@@ -70,7 +70,7 @@ public sealed class WebSocketRouteMatcher
 
     private static bool TryMatchWildcard(WildcardRoute route, string path, out string[] capturedSegments)
     {
-        capturedSegments = Array.Empty<string>();
+        capturedSegments = [];
 
         var pathSegments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         var patternSegments = route.Segments;

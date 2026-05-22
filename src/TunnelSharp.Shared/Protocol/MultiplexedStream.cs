@@ -193,6 +193,6 @@ public sealed class MultiplexedStream : IMultiplexedStream
                 await _readPipe.Writer.CompleteAsync();
             await _readPipe.Reader.CompleteAsync();
         }
-        catch { }
+        catch { } // Expected on stream shutdown
     }
 }

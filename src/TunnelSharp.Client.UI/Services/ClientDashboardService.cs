@@ -1,5 +1,6 @@
 using TunnelSharp.Shared.Config;
 using TunnelSharp.Shared.ServerManagement;
+using TunnelSharp.Shared.UI.Services;
 
 namespace TunnelSharp.Client.UI.Services;
 
@@ -10,10 +11,10 @@ public sealed class ClientDashboardService
 {
     private readonly ClientHostService _host;
     private readonly ClientConfig _config;
-    private readonly ClientActivityLogService _activityLog;
+    private readonly ActivityLogService _activityLog;
     private readonly DateTime _startTime = DateTime.UtcNow;
 
-    public ClientDashboardService(ClientHostService host, ClientConfig config, ClientActivityLogService activityLog)
+    public ClientDashboardService(ClientHostService host, ClientConfig config, ActivityLogService activityLog)
     {
         _host = host;
         _config = config;

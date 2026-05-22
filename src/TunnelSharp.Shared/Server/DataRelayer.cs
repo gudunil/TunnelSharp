@@ -70,8 +70,8 @@ public sealed class DataRelayer : IAsyncDisposable
 
         await Task.WhenAny(socketToStream, streamToSocket);
 
-        try { await _stream.CloseWriteAsync(ct); } catch { }
-        try { _socket.Shutdown(SocketShutdown.Both); _socket.Close(); } catch { }
+        try { await _stream.CloseWriteAsync(ct); } catch { } // Expected on connection cleanup
+        try { _socket.Shutdown(SocketShutdown.Both); _socket.Close(); } catch { } // Expected on connection cleanup
 
         _monitor?.OnConnectionClosed();
         _stopwatch.Stop();
@@ -111,7 +111,7 @@ public sealed class DataRelayer : IAsyncDisposable
         {
             _logger.LogWarning(ex, "SocketToStream: socket error for stream {StreamId}", _stream.StreamId);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         catch (Exception ex)
         {
             _logger.LogError(ex, "SocketToStream relay error for stream {StreamId}", _stream.StreamId);
@@ -148,7 +148,7 @@ public sealed class DataRelayer : IAsyncDisposable
         {
             _logger.LogWarning(ex, "StreamToSocket: socket error for stream {StreamId}", _stream.StreamId);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         catch (Exception ex)
         {
             _logger.LogError(ex, "StreamToSocket relay error for stream {StreamId}", _stream.StreamId);
@@ -169,7 +169,7 @@ public sealed class DataRelayer : IAsyncDisposable
         if (_disposed) return;
         _disposed = true;
 
-        try { _socket.Close(); } catch { }
+        try { _socket.Close(); } catch { } // Expected on connection cleanup
         await _stream.DisposeAsync();
     }
 }

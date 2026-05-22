@@ -131,6 +131,7 @@ public sealed class EventBus : IDisposable, IAsyncDisposable
             }
             catch
             {
+                // Event handlers must not throw
             }
         }
 

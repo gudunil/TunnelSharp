@@ -2,6 +2,8 @@ using System.Net.Sockets;
 using FluentAssertions;
 using TunnelSharp.Shared.Extensions;
 
+#pragma warning disable CS0618 // Obsolete methods tested intentionally
+
 namespace TunnelSharp.Shared.Tests.Extensions;
 
 public sealed class SocketExtensionsTests

@@ -67,7 +67,8 @@ public sealed class RelayService : IAsyncDisposable
     /// <summary>
     /// 停止中继服务
     /// </summary>
-    public async Task StopAsync()
+    /// <param name="cancellationToken">取消令牌</param>
+    public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         if (_cts is not null)
         {

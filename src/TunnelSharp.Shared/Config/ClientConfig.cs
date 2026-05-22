@@ -107,13 +107,13 @@ public sealed class ServerEndpointConfig
     /// 服务端名称，必填
     /// </summary>
     [TomlPropertyName("name")]
-    public string Name { get; set; } = "";
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 服务端地址，必填
     /// </summary>
     [TomlPropertyName("addr")]
-    public string Addr { get; set; } = "";
+    public string Addr { get; set; } = string.Empty;
 
     /// <summary>
     /// 服务端端口，默认 7000，取值范围 0-65535
@@ -149,7 +149,7 @@ public sealed class ServerEndpointConfig
     /// 客户端 TLS 证书路径（mTLS），默认空
     /// </summary>
     [TomlPropertyName("tls_client_cert_path")]
-    public string TlsClientCertPath { get; set; } = "";
+    public string TlsClientCertPath { get; set; } = string.Empty;
 
     /// <summary>
     /// Noise 握手模式，默认 Noise_XX_25519_ChaChaPoly_SHA256
@@ -161,19 +161,19 @@ public sealed class ServerEndpointConfig
     /// 远端公钥（Base64 编码），用于 Noise 认证
     /// </summary>
     [TomlPropertyName("noise_remote_public_key")]
-    public string NoiseRemotePublicKey { get; set; } = "";
+    public string NoiseRemotePublicKey { get; set; } = string.Empty;
 
     /// <summary>
     /// Token 认证密钥
     /// </summary>
     [TomlPropertyName("token")]
-    public string Token { get; set; } = "";
+    public string Token { get; set; } = string.Empty;
 
     /// <summary>
     /// 密码认证凭据
     /// </summary>
     [TomlPropertyName("password")]
-    public string Password { get; set; } = "";
+    public string Password { get; set; } = string.Empty;
 
     /// <summary>
     /// QUIC 传输配置

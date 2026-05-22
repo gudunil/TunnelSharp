@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TunnelSharp.Shared\TunnelSharp.Shared.csproj" />
+    <ProjectReference Include="..\TunnelSharp.Shared.UI\TunnelSharp.Shared.UI.csproj" />
   </ItemGroup>
 
 </Project>

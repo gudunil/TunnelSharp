@@ -5,6 +5,7 @@
     <Project Path="src/TunnelSharp.Client/TunnelSharp.Client.csproj" />
     <Project Path="src/TunnelSharp.Management.UI/TunnelSharp.Management.UI.csproj" />
     <Project Path="src/TunnelSharp.Server/TunnelSharp.Server.csproj" />
+    <Project Path="src/TunnelSharp.Shared.UI/TunnelSharp.Shared.UI.csproj" />
     <Project Path="src/TunnelSharp.Shared/TunnelSharp.Shared.csproj" />
   </Folder>
   <Folder Name="/tests/">

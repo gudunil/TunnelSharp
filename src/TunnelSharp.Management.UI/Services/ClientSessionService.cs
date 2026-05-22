@@ -68,17 +68,17 @@ public sealed class ClientSessionInfo
     /// <summary>
     /// 客户端 ID
     /// </summary>
-    public string ClientId { get; set; } = "";
+    public string ClientId { get; set; } = string.Empty;
 
     /// <summary>
     /// 用户名
     /// </summary>
-    public string Username { get; set; } = "";
+    public string Username { get; set; } = string.Empty;
 
     /// <summary>
     /// 客户端 IP 地址
     /// </summary>
-    public string IpAddress { get; set; } = "";
+    public string IpAddress { get; set; } = string.Empty;
 
     /// <summary>
     /// 连接时间（UTC）
@@ -88,7 +88,7 @@ public sealed class ClientSessionInfo
     /// <summary>
     /// 连接状态
     /// </summary>
-    public string Status { get; set; } = "";
+    public string Status { get; set; } = string.Empty;
 
     /// <summary>
     /// 会话持续时长

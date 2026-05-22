@@ -141,8 +141,7 @@ public sealed class UdpProxy : IAsyncDisposable
 
             var stream = await GetOrCreateStreamAsync(session, ct);
 
-            var framePayload = BuildUdpFramePayload(data, clientEndpoint);
-            var frame = new Frame(CommandType.Data, stream.StreamId, framePayload);
+            var framePayload = UdpFrameCodec.BuildUdpFramePayload(data, clientEndpoint);
             await stream.WriteAsync(framePayload, ct);
 
             _logger?.LogDebug(
@@ -179,37 +178,6 @@ public sealed class UdpProxy : IAsyncDisposable
     }
 
     /// <summary>
-    /// 构建 UDP 帧载荷
-    /// 格式: [AddressType:1][AddressLength:1][Address:Variable][Port:2][Data:Variable]
-    /// AddressType: 0x01 = IPv4, 0x02 = IPv6
-    /// </summary>
-    private ReadOnlyMemory<byte> BuildUdpFramePayload(ReadOnlyMemory<byte> data, IPEndPoint clientEndpoint)
-    {
-        var addressBytes = clientEndpoint.Address.GetAddressBytes();
-        var addressType = clientEndpoint.Address.AddressFamily == AddressFamily.InterNetwork ? (byte)0x01 : (byte)0x02;
-        var portBytes = BitConverter.GetBytes((ushort)clientEndpoint.Port);
-        if (BitConverter.IsLittleEndian)
-        {
-            portBytes = [portBytes[1], portBytes[0]];
-        }
-
-        var totalLength = 1 + 1 + addressBytes.Length + 2 + data.Length;
-        var buffer = ArrayPool<byte>.Shared.Rent(totalLength);
-        var span = buffer.AsSpan(0, totalLength);
-
-        var offset = 0;
-        span[offset++] = addressType;
-        span[offset++] = (byte)addressBytes.Length;
-        addressBytes.CopyTo(span.Slice(offset, addressBytes.Length));
-        offset += addressBytes.Length;
-        span[offset++] = portBytes[0];
-        span[offset++] = portBytes[1];
-        data.Span.CopyTo(span.Slice(offset, data.Length));
-
-        return buffer.AsMemory(0, totalLength);
-    }
-
-    /// <summary>
     /// 从客户端接收响应数据并转发回 UDP 客户端
     /// </summary>
     /// <param name="sessionId">会话 ID</param>
@@ -236,37 +204,6 @@ public sealed class UdpProxy : IAsyncDisposable
             endpoint,
             sessionId,
             data.Length);
-    }
-
-    /// <summary>
-    /// 解析 UDP 帧载荷
-    /// </summary>
-    /// <param name="payload">帧载荷</param>
-    /// <returns>解析结果包含目标端点和数据</returns>
-    public static (IPEndPoint Endpoint, ReadOnlyMemory<byte> Data) ParseUdpFramePayload(ReadOnlyMemory<byte> payload)
-    {
-        var span = payload.Span;
-        var offset = 0;
-
-        var addressType = span[offset++];
-        var addressLength = span[offset++];
-
-        var addressBytes = span.Slice(offset, addressLength).ToArray();
-        offset += addressLength;
-
-        var port = (ushort)((span[offset] << 8) | span[offset + 1]);
-        offset += 2;
-
-        IPAddress address = addressType switch
-        {
-            0x01 => new IPAddress(addressBytes),
-            0x02 => new IPAddress(addressBytes),
-            _ => throw new ArgumentException($"Unknown address type: {addressType}")
-        };
-
-        var data = payload.Slice(offset);
-
-        return (new IPEndPoint(address, port), data);
     }
 
     private void ThrowIfDisposed()

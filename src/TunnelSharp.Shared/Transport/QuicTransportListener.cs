@@ -77,8 +77,8 @@ public sealed class QuicTransportListener : IAsyncDisposable
                 }
             }
         }
-        catch (OperationCanceledException) { }
-        catch (QuicException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (QuicException) { } // Expected on connection shutdown
     }
 
     private void ThrowIfDisposed()

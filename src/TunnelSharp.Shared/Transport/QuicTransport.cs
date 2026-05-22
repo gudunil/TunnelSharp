@@ -98,7 +98,7 @@ public sealed class QuicTransport : ITransport
     {
         _isClient = false;
         _connection = connection;
-        _alpn = "";
+        _alpn = string.Empty;
         _tlsInsecure = false;
         _logger = logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<QuicTransport>.Instance;
         _endPoint = new DnsEndPoint(connection.RemoteEndPoint?.ToString() ?? "unknown", 0);
@@ -189,7 +189,7 @@ public sealed class QuicTransport : ITransport
                 _ = ProcessStreamAsync(stream, ct);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
         catch (QuicException ex)
         {
             _logger.LogWarning(ex, "QUIC accept stream loop terminated");
@@ -227,12 +227,12 @@ public sealed class QuicTransport : ITransport
 
             await reader.CompleteAsync();
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
         catch (QuicException ex)
         {
             _logger.LogDebug(ex, "QUIC stream {StreamId} read terminated", stream.Id);
         }
-        catch (IOException) { }
+        catch (IOException) { } // Expected on connection shutdown
         finally
         {
             await stream.DisposeAsync();
@@ -256,12 +256,12 @@ public sealed class QuicTransport : ITransport
                 await writer.FlushAsync(ct);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
         catch (QuicException ex)
         {
             _logger.LogWarning(ex, "QUIC write loop terminated");
         }
-        catch (IOException) { }
+        catch (IOException) { } // Expected on connection shutdown
         finally
         {
             if (writer != null)
@@ -286,7 +286,7 @@ public sealed class QuicTransport : ITransport
                 _logger.LogInformation("QUIC connection closed");
             }
         }
-        catch (QuicException) { }
+        catch (QuicException) { } // Expected on connection shutdown
     }
 
     private void ThrowIfDisposed()
@@ -312,6 +312,6 @@ public sealed class QuicTransport : ITransport
                 await _connection.DisposeAsync();
             }
         }
-        catch { }
+        catch { } // Expected on connection shutdown
     }
 }

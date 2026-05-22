@@ -11,7 +11,9 @@
       "Bash(curl -v -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=admin&password=admin123' -c /tmp/cookies.txt -L)",
       "Bash(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=admin&password=admin123' -c /tmp/cookies.txt)",
       "Bash(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:7500/api/login -H 'Content-Type: application/x-www-form-urlencoded' -d 'username=wrong&password=wrong')",
-      "Bash(taskkill //F //IM \"TunnelSharp.Management.UI.exe\")"
+      "Bash(taskkill //F //IM \"TunnelSharp.Management.UI.exe\")",
+      "Bash(git commit -m ' *)",
+      "Bash(dotnet test *)"
     ]
   },
   "enabledPlugins": {

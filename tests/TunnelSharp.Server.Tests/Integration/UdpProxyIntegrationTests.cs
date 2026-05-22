@@ -236,7 +236,7 @@ public sealed class UdpProxyIntegrationTests : IAsyncLifetime
         payload[offset++] = portBytes[1];
         Array.Copy(data, 0, payload, offset, data.Length);
 
-        var (endpoint, parsedData) = UdpProxy.ParseUdpFramePayload(payload);
+        var (endpoint, parsedData) = UdpFrameCodec.ParseUdpFramePayload(payload);
 
         endpoint.Address.Should().Be(address);
         endpoint.Port.Should().Be(port);

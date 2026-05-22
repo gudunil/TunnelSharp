@@ -242,9 +242,9 @@ public sealed class TlsTransport : ITransport
                     break;
             }
         }
-        catch (OperationCanceledException) { }
-        catch (IOException) { }
-        catch (SocketException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (IOException) { } // Expected on connection shutdown
+        catch (SocketException) { } // Expected on connection shutdown
         finally
         {
             _outboundFrames.Writer.TryComplete();
@@ -261,9 +261,9 @@ public sealed class TlsTransport : ITransport
                 await _writer!.FlushAsync(ct);
             }
         }
-        catch (OperationCanceledException) { }
-        catch (IOException) { }
-        catch (SocketException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (IOException) { } // Expected on connection shutdown
+        catch (SocketException) { } // Expected on connection shutdown
         finally
         {
             await _writer!.CompleteAsync();
@@ -282,7 +282,7 @@ public sealed class TlsTransport : ITransport
             _socket?.Shutdown(SocketShutdown.Both);
             _socket?.Close();
         }
-        catch (SocketException) { }
+        catch (SocketException) { } // Expected on connection shutdown
     }
 
     private void ThrowIfDisposed()
@@ -307,14 +307,14 @@ public sealed class TlsTransport : ITransport
             if (_writer != null)
                 await _writer.CompleteAsync();
         }
-        catch { }
+        catch { } // Expected on connection shutdown
 
         try
         {
             if (_sslStream != null)
                 await _sslStream.DisposeAsync();
         }
-        catch { }
+        catch { } // Expected on connection shutdown
 
         _clientCert?.Dispose();
         _serverCert?.Dispose();

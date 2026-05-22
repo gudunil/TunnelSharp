@@ -272,9 +272,9 @@ public sealed class TcpTransport : ITransport
                     break;
             }
         }
-        catch (OperationCanceledException) { }
-        catch (IOException) { }
-        catch (SocketException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (IOException) { } // Expected on connection shutdown
+        catch (SocketException) { } // Expected on connection shutdown
         finally
         {
             _outboundFrames.Writer.TryComplete();
@@ -298,9 +298,9 @@ public sealed class TcpTransport : ITransport
                 await _writer!.FlushAsync(ct);
             }
         }
-        catch (OperationCanceledException) { }
-        catch (IOException) { }
-        catch (SocketException) { }
+        catch (OperationCanceledException) { } // Expected on connection shutdown
+        catch (IOException) { } // Expected on connection shutdown
+        catch (SocketException) { } // Expected on connection shutdown
         finally
         {
             await _writer!.CompleteAsync();
@@ -319,7 +319,7 @@ public sealed class TcpTransport : ITransport
             _socket?.Shutdown(SocketShutdown.Both);
             _socket?.Close();
         }
-        catch (SocketException) { }
+        catch (SocketException) { } // Expected on connection shutdown
     }
 
     private void ThrowIfDisposed()
@@ -344,7 +344,7 @@ public sealed class TcpTransport : ITransport
             if (_writer != null)
                 await _writer.CompleteAsync();
         }
-        catch { }
+        catch { } // Expected on connection shutdown
 
         _noiseCipher?.Dispose();
         _socket?.Dispose();

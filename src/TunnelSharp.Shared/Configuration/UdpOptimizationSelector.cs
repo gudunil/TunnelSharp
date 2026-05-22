@@ -94,6 +94,7 @@ public sealed class UdpOptimizationSelector
             }
             catch (SocketException)
             {
+                // QuickAck/KeepAlive not supported on this platform
             }
         }
     }
@@ -134,6 +135,7 @@ public sealed class UdpOptimizationSelector
                 }
                 catch (SocketException)
                 {
+                    // QuickAck/KeepAlive not supported on this platform
                 }
             }
         }

@@ -65,16 +65,16 @@ public sealed class TransportConfig
     public string Type { get; set; } = "tcp";
 
     [TomlPropertyName("tls_cert")]
-    public string TlsCert { get; set; } = "";
+    public string TlsCert { get; set; } = string.Empty;
 
     [TomlPropertyName("tls_key")]
-    public string TlsKey { get; set; } = "";
+    public string TlsKey { get; set; } = string.Empty;
 
     /// <summary>
     /// mTLS 客户端证书 CA 路径，用于验证客户端证书，默认空
     /// </summary>
     [TomlPropertyName("tls_client_cert_path")]
-    public string TlsClientCertPath { get; set; } = "";
+    public string TlsClientCertPath { get; set; } = string.Empty;
 
     /// <summary>
     /// 是否要求客户端证书（mTLS），默认 false
@@ -116,7 +116,7 @@ public sealed class NoiseConfig
     public string Pattern { get; set; } = "Noise_XX_25519_ChaChaPoly_SHA256";
 
     [TomlPropertyName("local_private_key")]
-    public string LocalPrivateKey { get; set; } = "";
+    public string LocalPrivateKey { get; set; } = string.Empty;
 }
 
 public sealed class AuthConfig
@@ -127,11 +127,11 @@ public sealed class AuthConfig
 
     /// <summary>认证 Token</summary>
     [TomlPropertyName("token")]
-    public string Token { get; set; } = "";
+    public string Token { get; set; } = string.Empty;
 
     /// <summary>密码哈希（bcrypt 格式）</summary>
     [TomlPropertyName("password_hash")]
-    public string PasswordHash { get; set; } = "";
+    public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>最大连续认证失败次数，超过后锁定账户。默认 5</summary>
     [TomlPropertyName("max_auth_attempts")]
@@ -198,13 +198,13 @@ public sealed class P2pConfig
 public sealed class TurnServerConfig
 {
     [TomlPropertyName("url")]
-    public string Url { get; set; } = "";
+    public string Url { get; set; } = string.Empty;
 
     [TomlPropertyName("username")]
-    public string Username { get; set; } = "";
+    public string Username { get; set; } = string.Empty;
 
     [TomlPropertyName("credential")]
-    public string Credential { get; set; } = "";
+    public string Credential { get; set; } = string.Empty;
 }
 
 public sealed class MetricsConfig

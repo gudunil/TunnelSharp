@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace TunnelSharp.Management.UI.Services;
+namespace TunnelSharp.Shared.UI.Services;
 
 /// <summary>
 /// 活动日志收集服务，使用内存队列存储最近的活动记录
@@ -54,5 +54,5 @@ public sealed class ActivityLogEntry
     /// <summary>
     /// 日志消息
     /// </summary>
-    public string Message { get; init; } = "";
+    public string Message { get; init; } = string.Empty;
 }

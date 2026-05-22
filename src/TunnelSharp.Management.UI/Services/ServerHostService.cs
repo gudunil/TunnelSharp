@@ -2,6 +2,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using TunnelSharp.Shared.Config;
 using TunnelSharp.Shared.Server;
+using TunnelSharp.Shared.UI.Services;
 
 namespace TunnelSharp.Management.UI.Services;
 

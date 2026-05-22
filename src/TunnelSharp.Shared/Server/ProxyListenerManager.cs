@@ -13,8 +13,8 @@ public sealed class ProxyListenerEntry
 {
     public int Port { get; init; }
     public string BindAddr { get; init; } = "0.0.0.0";
-    public string ServiceName { get; init; } = "";
-    public string ClientId { get; init; } = "";
+    public string ServiceName { get; init; } = string.Empty;
+    public string ClientId { get; init; } = string.Empty;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 
     private int _activeConnections;
@@ -203,7 +203,7 @@ public sealed class ProxyListenerManager : IAsyncDisposable
                 catch (SocketException) { continue; }
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         catch (Exception ex)
         {
             _logger.LogError(ex, "Accept loop failed for port {Port}", port);
@@ -216,7 +216,7 @@ public sealed class ProxyListenerManager : IAsyncDisposable
         {
             await onConnection(socket);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error handling proxy connection on port {Port}", entry.Port);

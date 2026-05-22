@@ -24,8 +24,8 @@ public sealed class WebSocketProxy : IAsyncDisposable
     public event Func<string, ValueTask>? OnConnected;
     public event Func<string, ValueTask>? OnDisconnected;
 
-    public string ClientId { get; private set; } = "";
-    public string Path { get; private set; } = "";
+    public string ClientId { get; private set; } = string.Empty;
+    public string Path { get; private set; } = string.Empty;
     public bool IsConnected { get; private set; }
 
     public WebSocketProxy(IDuplexPipe connection, IMultiplexedStream multiplexedStream, WebSocketRouteMatcher routeMatcher)

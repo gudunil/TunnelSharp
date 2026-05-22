@@ -301,7 +301,7 @@ public sealed class ServerControlConnection : IAsyncDisposable
             await using var relayer = new DataRelayer(socket, stream, _proxyMonitor, _logger as ILogger<DataRelayer>);
             await relayer.RunAsync(CancellationToken.None);
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { } // Expected on connection cleanup
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to handle proxy connection");

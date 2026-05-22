@@ -11,7 +11,7 @@ public sealed class ServiceConfig
     /// 服务名称，必填
     /// </summary>
     [TomlPropertyName("name")]
-    public string Name { get; set; } = "";
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// 服务类型，可选 tcp/udp/http/https/stcp/xtcp，默认 tcp
@@ -71,11 +71,11 @@ public sealed class ServiceConfig
     /// HTTP 路径前缀，用于 HTTP 类型服务
     /// </summary>
     [TomlPropertyName("path")]
-    public string Path { get; set; } = "";
+    public string Path { get; set; } = string.Empty;
 
     /// <summary>
     /// 关联的服务端名称，客户端配置中使用
     /// </summary>
     [TomlPropertyName("server")]
-    public string Server { get; set; } = "";
+    public string Server { get; set; } = string.Empty;
 }
