@@ -62,12 +62,9 @@ public static class UdpFrameCodec
         var port = (ushort)((span[offset] << 8) | span[offset + 1]);
         offset += 2;
 
-        IPAddress address = addressType switch
-        {
-            0x01 => new IPAddress(addressBytes),
-            0x02 => new IPAddress(addressBytes),
-            _ => throw new ArgumentException($"Unknown address type: {addressType}")
-        };
+        if (addressType is not (0x01 or 0x02))
+            throw new ArgumentException($"Unknown address type: {addressType}");
+        var address = new IPAddress(addressBytes);
 
         var data = payload.Slice(offset);
 

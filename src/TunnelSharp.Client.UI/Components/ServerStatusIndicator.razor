@@ -1,5 +1,6 @@
 @using TunnelSharp.Shared.ServerManagement
 @namespace TunnelSharp.Client.UI.Components
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Components.ServerStatusIndicator> L
 
 <div class="d-flex align-items-center gap-2">
     <span class="status-dot" style="background-color: @GetColor(); @GetAnimationStyle()"></span>
@@ -22,12 +23,12 @@
 
     private string GetText() => State switch
     {
-        ServerConnectionState.Disconnected => "Disconnected",
-        ServerConnectionState.Connecting => "Connecting...",
-        ServerConnectionState.Connected => "Connected",
-        ServerConnectionState.Reconnecting => "Reconnecting...",
-        ServerConnectionState.Failed => "Failed",
-        _ => "Unknown"
+        ServerConnectionState.Disconnected => L["Disconnected"],
+        ServerConnectionState.Connecting => L["Connecting"],
+        ServerConnectionState.Connected => L["Connected"],
+        ServerConnectionState.Reconnecting => L["Reconnecting"],
+        ServerConnectionState.Failed => L["Failed"],
+        _ => L["Unknown"]
     };
 
     private string GetAnimationStyle() => State switch

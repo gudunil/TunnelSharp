@@ -1,30 +1,45 @@
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Components.NavMenu> L
+@inject CultureService Culture
+@inject NavigationManager Nav
+
 <nav class="flex-column bg-dark text-white p-3" style="min-height: 100vh; width: 250px;">
     <div class="mb-4">
         <h5 class="text-white">TunnelSharp</h5>
-        <small class="text-muted">Client UI</small>
+        <small class="text-muted">@L["AppSubtitle"]</small>
     </div>
 
     <nav class="nav flex-column">
         <NavLink class="nav-link text-white" href="/" Match="NavLinkMatch.All">
-            <span class="oi oi-dashboard me-2" aria-hidden="true"></span> Dashboard
+            <span class="oi oi-dashboard me-2" aria-hidden="true"></span> @L["Dashboard"]
         </NavLink>
 
         <NavLink class="nav-link text-white" href="/config-editor">
-            <span class="oi oi-wrench me-2" aria-hidden="true"></span> Config Editor
+            <span class="oi oi-wrench me-2" aria-hidden="true"></span> @L["ConfigEditor"]
         </NavLink>
 
         <NavLink class="nav-link text-white" href="/service">
-            <span class="oi oi-list-rich me-2" aria-hidden="true"></span> Service Manager
+            <span class="oi oi-list-rich me-2" aria-hidden="true"></span> @L["ServiceManager"]
         </NavLink>
 
         <NavLink class="nav-link text-white" href="/servers">
-            <span class="oi oi-people me-2" aria-hidden="true"></span> Servers
+            <span class="oi oi-people me-2" aria-hidden="true"></span> @L["Servers"]
         </NavLink>
     </nav>
 
     <div class="mt-auto pt-3 border-top border-secondary">
+        <div class="mt-2 mb-2">
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-light dropdown-toggle w-100 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="oi oi-globe me-2" aria-hidden="true"></span> @L["Language"]
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                    <li><button class="dropdown-item @(Culture.CurrentCulture.Name == "zh-CN" ? "active" : "")" data-culture="zh-CN" data-return-url="@Nav.Uri">中文</button></li>
+                    <li><button class="dropdown-item @(Culture.CurrentCulture.Name == "en-US" ? "active" : "")" data-culture="en-US" data-return-url="@Nav.Uri">English</button></li>
+                </ul>
+            </div>
+        </div>
         <a class="nav-link text-white-50" href="/logout">
-            <span class="oi oi-account-logout me-2" aria-hidden="true"></span> Logout
+            <span class="oi oi-account-logout me-2" aria-hidden="true"></span> @L["Logout"]
         </a>
     </div>
 </nav>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
 using TunnelSharp.Management.UI.Components;
 using TunnelSharp.Management.UI.Services;
 using TunnelSharp.Shared.UI.Services;
@@ -45,6 +46,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 // 4. 注册 Blazor Server
+builder.Services.AddLocalization();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -59,6 +61,7 @@ builder.Services.AddSingleton<ServerHostService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ServerHostService>());
 builder.Services.AddSingleton<DashboardService>();
 builder.Services.AddSingleton<ClientSessionService>();
+builder.Services.AddScoped<CultureService>();
 
 // 6. 配置 Cookie 认证
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -77,7 +80,13 @@ builder.Services.AddCascadingAuthenticationState();
 
 var app = builder.Build();
 
-// 7. 配置中间件管道
+var supportedCultures = new[] { "zh-CN", "en-US" };
+var localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture("zh-CN")
+    .AddSupportedCultures(supportedCultures)
+    .AddSupportedUICultures(supportedCultures);
+app.UseRequestLocalization(localizationOptions);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -116,6 +125,30 @@ app.MapGet("/logout", async (HttpContext http) =>
 {
     await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     http.Response.Redirect("/login");
+});
+
+app.MapGet("/api/set-culture", (HttpContext http, string culture, string? returnUrl) =>
+{
+    if (!supportedCultures.Contains(culture, StringComparer.OrdinalIgnoreCase))
+        return Results.BadRequest("Unsupported culture");
+
+    // Validate returnUrl is a safe local path to prevent open redirect attacks.
+    // Reject protocol-relative URLs (//evil.com) and other non-local paths.
+    if (string.IsNullOrEmpty(returnUrl)
+        || !returnUrl.StartsWith('/')
+        || returnUrl.StartsWith("//")
+        || returnUrl.StartsWith("/\\"))
+    {
+        returnUrl = "/";
+    }
+
+    var cookieValue = CookieRequestCultureProvider.MakeCookieValue(
+        new RequestCulture(culture, culture));
+    http.Response.Cookies.Append(
+        CookieRequestCultureProvider.DefaultCookieName,
+        cookieValue,
+        new CookieOptions { Path = "/", MaxAge = TimeSpan.FromDays(365), SameSite = SameSiteMode.Lax });
+    return Results.LocalRedirect(returnUrl);
 });
 
 app.MapRazorComponents<App>()

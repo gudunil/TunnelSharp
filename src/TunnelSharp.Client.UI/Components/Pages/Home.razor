@@ -1,12 +1,14 @@
 @page "/"
+@inherits CultureAwareComponentBase
 @inject ClientDashboardService DashboardService
 @inject ActivityLogService ActivityLog
 @inject NavigationManager Navigation
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Pages.Home> L
 @rendermode InteractiveServer
 
 <PageTitle>Dashboard - TunnelSharp</PageTitle>
 
-<h3 class="mb-4">Dashboard</h3>
+<h3 class="mb-4">@L["Dashboard"]</h3>
 
 <div class="row g-4 mb-4">
     <div class="col-md-3">
@@ -14,7 +16,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">已连接服务器</h6>
+                        <h6 class="card-title">@L["ConnectedServers"]</h6>
                         <h2 class="mb-0">@snapshot?.ConnectedServers / @snapshot?.TotalServers</h2>
                     </div>
                     <i class="oi oi-link-intact display-4"></i>
@@ -28,7 +30,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">活跃代理</h6>
+                        <h6 class="card-title">@L["ActiveProxies"]</h6>
                         <h2 class="mb-0">@snapshot?.ActiveServices</h2>
                     </div>
                     <i class="oi oi-bullhorn display-4"></i>
@@ -42,7 +44,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">平均延迟</h6>
+                        <h6 class="card-title">@L["AverageLatency"]</h6>
                         <h2 class="mb-0">@snapshot?.AverageLatency ms</h2>
                     </div>
                     <i class="oi oi-timer display-4"></i>
@@ -56,7 +58,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">活跃告警</h6>
+                        <h6 class="card-title">@L["ActiveAlerts"]</h6>
                         <h2 class="mb-0">@snapshot?.ActiveAlerts</h2>
                     </div>
                     <i class="oi oi-warning display-4"></i>
@@ -70,7 +72,7 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="mb-0">服务端状态</h5>
+                <h5 class="mb-0">@L["ServerStatus"]</h5>
             </div>
             <div class="card-body">
                 @if (snapshot?.ServerStatuses?.Any() == true)
@@ -78,11 +80,11 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>名称</th>
-                                <th>地址</th>
-                                <th>状态</th>
-                                <th>延迟</th>
-                                <th>连接数</th>
+                                <th>@L["Name"]</th>
+                                <th>@L["Address"]</th>
+                                <th>@L["Status"]</th>
+                                <th>@L["Latency"]</th>
+                                <th>@L["Connections"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -112,7 +114,7 @@
                 }
                 else
                 {
-                    <p class="text-muted">暂无服务端数据</p>
+                    <p class="text-muted">@L["NoServerData"]</p>
                 }
             </div>
         </div>
@@ -121,7 +123,7 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="mb-0">近期活动</h5>
+                <h5 class="mb-0">@L["RecentActivity"]</h5>
             </div>
             <div class="card-body">
                 @if (snapshot?.RecentActivities?.Any() == true)
@@ -138,7 +140,7 @@
                 }
                 else
                 {
-                    <p class="text-muted">暂无近期活动</p>
+                    <p class="text-muted">@L["NoRecentActivity"]</p>
                 }
             </div>
         </div>
@@ -149,18 +151,18 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">快捷操作</h5>
+                <h5 class="mb-0">@L["QuickActions"]</h5>
             </div>
             <div class="card-body">
                 <div class="d-flex gap-2 flex-wrap">
                     <button class="btn btn-outline-primary" @onclick='() => Navigation.NavigateTo("/config-editor")'>
-                        <i class="oi oi-wrench me-1"></i> Config Editor
+                        <i class="oi oi-wrench me-1"></i> @L["ConfigEditor"]
                     </button>
                     <button class="btn btn-outline-primary" @onclick='() => Navigation.NavigateTo("/service")'>
-                        <i class="oi oi-list-rich me-1"></i> Service Manager
+                        <i class="oi oi-list-rich me-1"></i> @L["ServiceManager"]
                     </button>
                     <button class="btn btn-outline-primary" @onclick='() => Navigation.NavigateTo("/servers")'>
-                        <i class="oi oi-people me-1"></i> Servers
+                        <i class="oi oi-people me-1"></i> @L["Servers"]
                     </button>
                 </div>
             </div>
@@ -208,11 +210,12 @@
         });
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         refreshCts?.Cancel();
         refreshCts?.Dispose();
         refreshTimer?.Dispose();
+        base.Dispose();
     }
 
 }

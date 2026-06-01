@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Configuration Editor</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="P2P" xml:space="preserve">
+    <value>P2P</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="TomlPreview" xml:space="preserve">
+    <value>TOML Preview</value>
+  </data>
+  <data name="TransportProtocol" xml:space="preserve">
+    <value>Transport Protocol</value>
+  </data>
+  <data name="TransportProtocolDesc" xml:space="preserve">
+    <value>TCP by default, QUIC as high-performance option</value>
+  </data>
+  <data name="TcpMux" xml:space="preserve">
+    <value>TCP + Mux (Frame-level Multiplexing)</value>
+  </data>
+  <data name="QuicNative" xml:space="preserve">
+    <value>QUIC (Native Multiplexing)</value>
+  </data>
+  <data name="Encryption" xml:space="preserve">
+    <value>Encryption</value>
+  </data>
+  <data name="NoisePattern" xml:space="preserve">
+    <value>Noise Encryption Pattern</value>
+  </data>
+  <data name="NoisePatternDesc" xml:space="preserve">
+    <value>Supports XX or XK patterns</value>
+  </data>
+  <data name="NoiseRemotePubKey" xml:space="preserve">
+    <value>Noise Remote Public Key (Base64)</value>
+  </data>
+  <data name="NoiseRemotePubKeyPlaceholder" xml:space="preserve">
+    <value>Enter remote server public key...</value>
+  </data>
+  <data name="NoiseRemotePubKeyDesc" xml:space="preserve">
+    <value>Required for XK pattern</value>
+  </data>
+  <data name="ConnectionParams" xml:space="preserve">
+    <value>Connection Parameters</value>
+  </data>
+  <data name="HealthCheckInterval" xml:space="preserve">
+    <value>Health Check Interval (seconds)</value>
+  </data>
+  <data name="HealthCheckIntervalDesc" xml:space="preserve">
+    <value>Default: 10s, Range: 5-300</value>
+  </data>
+  <data name="HealthCheckTimeout" xml:space="preserve">
+    <value>Health Check Timeout (seconds)</value>
+  </data>
+  <data name="HealthCheckTimeoutDesc" xml:space="preserve">
+    <value>Default: 5s, Range: 1-60</value>
+  </data>
+  <data name="TlsSettings" xml:space="preserve">
+    <value>TLS Settings</value>
+  </data>
+  <data name="TlsInsecure" xml:space="preserve">
+    <value>TLS Insecure Mode</value>
+  </data>
+  <data name="TlsInsecureDesc" xml:space="preserve">
+    <value>Skip certificate verification, for development only</value>
+  </data>
+  <data name="Authentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="AuthMode" xml:space="preserve">
+    <value>Auth Mode</value>
+  </data>
+  <data name="TokenAuth" xml:space="preserve">
+    <value>Token Authentication</value>
+  </data>
+  <data name="PasswordAuth" xml:space="preserve">
+    <value>Password Authentication</value>
+  </data>
+  <data name="DualAuth" xml:space="preserve">
+    <value>Dual Auth (Token + Password)</value>
+  </data>
+  <data name="DualAuthDesc" xml:space="preserve">
+    <value>Dual authentication provides the highest security level</value>
+  </data>
+  <data name="AccessToken" xml:space="preserve">
+    <value>Access Token</value>
+  </data>
+  <data name="AccessTokenPlaceholder" xml:space="preserve">
+    <value>Enter access token</value>
+  </data>
+  <data name="AccessTokenDesc" xml:space="preserve">
+    <value>Server-configured access token</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="PasswordPlaceholder" xml:space="preserve">
+    <value>Enter password</value>
+  </data>
+  <data name="PasswordDesc" xml:space="preserve">
+    <value>Transmitted over secure channel</value>
+  </data>
+  <data name="EncryptionInfo" xml:space="preserve">
+    <value>Encryption Info</value>
+  </data>
+  <data name="EndToEndEncryption" xml:space="preserve">
+    <value>End-to-end encryption via Noise Protocol</value>
+  </data>
+  <data name="TlsCertificate" xml:space="preserve">
+    <value>TLS Certificate</value>
+  </data>
+  <data name="SkippedInsecureMode" xml:space="preserve">
+    <value>Skipped (Insecure Mode)</value>
+  </data>
+  <data name="ManagedByTransport" xml:space="preserve">
+    <value>Managed by transport layer</value>
+  </data>
+  <data name="CertVerificationDisabled" xml:space="preserve">
+    <value>Certificate verification is disabled</value>
+  </data>
+  <data name="P2pToggle" xml:space="preserve">
+    <value>P2P Toggle</value>
+  </data>
+  <data name="EnableP2p" xml:space="preserve">
+    <value>Enable P2P Traversal</value>
+  </data>
+  <data name="EnableP2pDesc" xml:space="preserve">
+    <value>Attempt direct connection to reduce latency</value>
+  </data>
+  <data name="PreferDirect" xml:space="preserve">
+    <value>Prefer Direct Connection</value>
+  </data>
+  <data name="PreferDirectDesc" xml:space="preserve">
+    <value>Try direct first, fall back to relay on failure</value>
+  </data>
+  <data name="TurnRelayServer" xml:space="preserve">
+    <value>TURN Relay Server</value>
+  </data>
+  <data name="TurnServerUrl" xml:space="preserve">
+    <value>TURN Server URL</value>
+  </data>
+  <data name="TurnServerUrlDesc" xml:space="preserve">
+    <value>Relay server used when direct connection fails</value>
+  </data>
+  <data name="TurnUsername" xml:space="preserve">
+    <value>TURN Username</value>
+  </data>
+  <data name="TurnPassword" xml:space="preserve">
+    <value>TURN Password</value>
+  </data>
+  <data name="StunServers" xml:space="preserve">
+    <value>STUN Servers</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="LogSettings" xml:space="preserve">
+    <value>Log Settings</value>
+  </data>
+  <data name="LogLevel" xml:space="preserve">
+    <value>Log Level</value>
+  </data>
+  <data name="LogLevelDesc" xml:space="preserve">
+    <value>Application log output level</value>
+  </data>
+  <data name="LogFilePath" xml:space="preserve">
+    <value>Log File Path</value>
+  </data>
+  <data name="LogFilePathDesc" xml:space="preserve">
+    <value>Log file path, leave empty to output to console only</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>Saving...</value>
+  </data>
+  <data name="SaveConfiguration" xml:space="preserve">
+    <value>Save Configuration</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="RestartNote" xml:space="preserve">
+    <value>Restart the client for configuration changes to take effect.</value>
+  </data>
+  <data name="SaveSuccess" xml:space="preserve">
+    <value>Configuration saved successfully. Restart the client to apply changes.</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Failed to save: </value>
+  </data>
+</root>

@@ -1,10 +1,12 @@
 @page "/config-editor"
+@inherits CultureAwareComponentBase
 @inject ConfigService ConfigService
+@inject IStringLocalizer<TunnelSharp.Management.UI.Resources.Pages.ConfigEditor> L
 @rendermode InteractiveServer
 
-<PageTitle>Config Editor - TunnelSharp Management</PageTitle>
+<PageTitle>@L["Title"] - TunnelSharp Management</PageTitle>
 
-<h3 class="mb-4">Configuration Editor</h3>
+<h3 class="mb-4">@L["Title"]</h3>
 
 @if (!string.IsNullOrEmpty(statusMessage))
 {
@@ -18,24 +20,24 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Server Configuration</h5>
+                <h5 class="mb-0">@L["ServerConfiguration"]</h5>
             </div>
             <div class="card-body">
                 <EditForm Model="configModel" OnValidSubmit="HandleSave">
                     <div class="mb-3">
-                        <label class="form-label">Bind Address</label>
+                        <label class="form-label">@L["BindAddress"]</label>
                         <input type="text" class="form-control" @bind="configModel.BindAddr" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Bind Port</label>
+                        <label class="form-label">@L["BindPort"]</label>
                         <input type="number" class="form-control" @bind="configModel.BindPort" min="1" max="65535" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Auth Token</label>
+                        <label class="form-label">@L["AuthToken"]</label>
                         <input type="text" class="form-control" @bind="configModel.AuthToken" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Log Level</label>
+                        <label class="form-label">@L["LogLevel"]</label>
                         <select class="form-control" @bind="configModel.LogLevel">
                             <option value="trace">Trace</option>
                             <option value="debug">Debug</option>
@@ -45,12 +47,12 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Dashboard Port</label>
+                        <label class="form-label">@L["DashboardPort"]</label>
                         <input type="number" class="form-control" @bind="configModel.DashboardPort" min="1" max="65535" />
                     </div>
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Save Configuration</button>
-                        <button type="button" class="btn btn-secondary" @onclick="LoadCurrentConfig">Reset</button>
+                        <button type="submit" class="btn btn-primary">@L["SaveConfiguration"]</button>
+                        <button type="button" class="btn btn-secondary" @onclick="LoadCurrentConfig">@L["Reset"]</button>
                     </div>
                 </EditForm>
             </div>
@@ -60,7 +62,7 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">TOML Preview</h5>
+                <h5 class="mb-0">@L["TomlPreview"]</h5>
             </div>
             <div class="card-body">
                 <pre class="bg-dark text-light p-3 rounded" style="max-height: 500px; overflow-y: auto;"><code>@tomlPreview</code></pre>
@@ -108,12 +110,12 @@
 
             await ConfigService.SaveAsync(config);
             tomlPreview = ConfigService.GetCurrentToml();
-            statusMessage = "Configuration saved successfully. Restart the server to apply changes.";
+            statusMessage = L["SaveSuccess"];
             isError = false;
         }
         catch (Exception ex)
         {
-            statusMessage = $"Failed to save: {ex.Message}";
+            statusMessage = L["SaveFailed"] + ex.Message;
             isError = true;
         }
     }

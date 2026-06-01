@@ -1,17 +1,19 @@
 @page "/servers"
+@inherits CultureAwareComponentBase
 @inject ClientHostService HostService
 @inject ClientDashboardService DashboardService
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Pages.ServerListPage> L
 @rendermode InteractiveServer
 
 <PageTitle>Servers - TunnelSharp</PageTitle>
 
-<h3 class="mb-4">Server Management</h3>
+<h3 class="mb-4">@L["Title"]</h3>
 
 @if (isLoading)
 {
     <div class="d-flex justify-content-center my-5">
         <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["Loading"]</span>
         </div>
     </div>
 }
@@ -19,8 +21,8 @@ else if (!servers.Any())
 {
     <div class="text-center my-5">
         <i class="oi oi-monitor display-1 text-muted"></i>
-        <h4 class="text-muted mt-3">No Servers</h4>
-        <p class="text-muted">Add servers in the configuration file.</p>
+        <h4 class="text-muted mt-3">@L["NoServers"]</h4>
+        <p class="text-muted">@L["AddServersInConfig"]</p>
     </div>
 }
 else
@@ -31,15 +33,15 @@ else
                 <table class="table table-hover align-middle">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Address</th>
-                            <th>Port</th>
-                            <th>Priority</th>
-                            <th>Transport</th>
-                            <th>Status</th>
-                            <th>Latency</th>
-                            <th>Connections</th>
-                            <th class="text-center">Actions</th>
+                            <th>@L["Name"]</th>
+                            <th>@L["Address"]</th>
+                            <th>@L["Port"]</th>
+                            <th>@L["Priority"]</th>
+                            <th>@L["Transport"]</th>
+                            <th>@L["Status"]</th>
+                            <th>@L["Latency"]</th>
+                            <th>@L["Connections"]</th>
+                            <th class="text-center">@L["Actions"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -72,19 +74,19 @@ else
                                         @if (server.State == ServerConnectionState.Connected)
                                         {
                                             <button class="btn btn-outline-warning" @onclick="() => DisconnectAsync(server.Name)" disabled="@operationInProgress">
-                                                @(operationInProgress ? "Working..." : "Disconnect")
+                                                @(operationInProgress ? L["Working"] : L["Disconnect"])
                                             </button>
                                         }
                                         else if (server.State == ServerConnectionState.Disconnected ||
                                                  server.State == ServerConnectionState.Failed)
                                         {
                                             <button class="btn btn-outline-success" @onclick="() => ConnectAsync(server.Name)" disabled="@operationInProgress">
-                                                @(operationInProgress ? "Working..." : "Connect")
+                                                @(operationInProgress ? L["Working"] : L["Connect"])
                                             </button>
                                         }
                                         else
                                         {
-                                            <button class="btn btn-outline-secondary" disabled>Connecting...</button>
+                                            <button class="btn btn-outline-secondary" disabled>@L["Connecting"]</button>
                                         }
                                     </div>
                                 </td>
@@ -125,13 +127,14 @@ else
         errorMessage = string.Empty;
         try
         {
-            if (!DashboardService.GetSnapshotAsync().IsCompleted)
-                await DashboardService.GetSnapshotAsync();
+            var snapshot = DashboardService.GetSnapshotAsync();
+            if (!snapshot.IsCompleted)
+                await snapshot;
             servers = DashboardService.GetServerViewModels();
         }
         catch (Exception ex)
         {
-            errorMessage = $"Failed to load servers: {ex.Message}";
+            errorMessage = L["LoadFailed"] + ex.Message;
             servers = [];
         }
         finally
@@ -172,7 +175,7 @@ else
         }
         catch (Exception ex)
         {
-            errorMessage = $"Connection failed: {ex.Message}";
+            errorMessage = L["ConnectionFailed"] + ex.Message;
         }
         finally
         {
@@ -192,7 +195,7 @@ else
         }
         catch (Exception ex)
         {
-            errorMessage = $"Disconnect failed: {ex.Message}";
+            errorMessage = L["DisconnectFailed"] + ex.Message;
         }
         finally
         {

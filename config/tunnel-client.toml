@@ -29,9 +29,9 @@ prefer_direct = true
 
 [[client.servers]]
 name = "default"
-addr = "127.0.0.1"
-port = 7070
-token = "change-me-in-production"
+addr = "103.236.71.231"
+port = 31452
+token = "your-secret-token"
 auto_connect = true
 
 [[client.services]]

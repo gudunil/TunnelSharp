@@ -1,14 +1,16 @@
 @page "/service-manager"
+@inherits CultureAwareComponentBase
 @implements IDisposable
 @inject ServerHostService HostService
+@inject IStringLocalizer<TunnelSharp.Management.UI.Resources.Pages.ServiceManager> L
 @rendermode InteractiveServer
 
-<PageTitle>Service Manager - TunnelSharp Management</PageTitle>
+<PageTitle>@L["Title"] - TunnelSharp Management</PageTitle>
 
-<h3 class="mb-4">Proxy Service Manager</h3>
+<h3 class="mb-4">@L["Title"]</h3>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h5 class="mb-0">Active Services (@services.Count)</h5>
+    <h5 class="mb-0">@string.Format(L["ActiveServices"], services.Count)</h5>
 </div>
 
 <div class="card">
@@ -16,7 +18,7 @@
         @if (services.Count == 0)
         {
             <div class="text-center text-muted py-4">
-                No active services. Services appear when clients connect and open tunnels.
+                @L["NoServices"]
             </div>
         }
         else
@@ -24,13 +26,13 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Service Name</th>
-                        <th>Type</th>
-                        <th>Bind Port</th>
-                        <th>Bind Address</th>
-                        <th>Client ID</th>
-                        <th>Active Connections</th>
-                        <th>Created At</th>
+                        <th>@L["ServiceName"]</th>
+                        <th>@L["Type"]</th>
+                        <th>@L["BindPort"]</th>
+                        <th>@L["BindAddress"]</th>
+                        <th>@L["ClientId"]</th>
+                        <th>@L["ActiveConnections"]</th>
+                        <th>@L["CreatedAt"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,7 +83,6 @@
         }
         catch
         {
-            // Server not ready
         }
     }
 
@@ -98,10 +99,11 @@
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         _cts.Cancel();
         _cts.Dispose();
         _timer?.Dispose();
+        base.Dispose();
     }
 }

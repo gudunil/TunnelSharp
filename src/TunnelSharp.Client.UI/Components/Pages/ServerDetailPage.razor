@@ -1,10 +1,12 @@
 @page "/server/{ServerName}"
+@inherits CultureAwareComponentBase
 @inject ClientHostService HostService
 @inject ClientDashboardService DashboardService
 @inject NavigationManager Navigation
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Pages.ServerDetailPage> L
 @rendermode InteractiveServer
 
-<PageTitle>@(ServerName) - Server Detail - TunnelSharp</PageTitle>
+<PageTitle>@(ServerName) - @L["ServerDetail"] - TunnelSharp</PageTitle>
 
 <h3 class="mb-4">
     <a href="/servers" class="text-decoration-none text-muted me-2"><i class="oi oi-arrow-left"></i></a>
@@ -15,21 +17,21 @@
 {
     <div class="d-flex justify-content-center my-5">
         <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["Loading"]</span>
         </div>
     </div>
 }
 else if (server == null)
 {
     <div class="alert alert-danger" role="alert">
-        <strong>错误：</strong> 未找到服务端 <strong>@ServerName</strong>
+        @L["ErrorNotFound"] <strong>@ServerName</strong>
         @if (!string.IsNullOrEmpty(errorMessage))
         {
             <br />@errorMessage
         }
     </div>
     <button class="btn btn-primary" @onclick="NavigateBack">
-        <i class="oi oi-arrow-left me-1"></i> 返回服务端列表
+        <i class="oi oi-arrow-left me-1"></i> @L["BackToServerList"]
     </button>
 }
 else
@@ -38,37 +40,37 @@ else
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Basic Info</h5>
+                    <h5 class="mb-0">@L["BasicInfo"]</h5>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm">
                         <tbody>
                             <tr>
-                                <td class="text-muted">Name</td>
+                                <td class="text-muted">@L["Name"]</td>
                                 <td><strong>@server.Name</strong></td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Address</td>
+                                <td class="text-muted">@L["Address"]</td>
                                 <td><code>@server.Address:@server.Port</code></td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Priority</td>
+                                <td class="text-muted">@L["Priority"]</td>
                                 <td><span class="badge bg-info">@server.Priority</span></td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Transport</td>
+                                <td class="text-muted">@L["Transport"]</td>
                                 <td><span class="badge @(UiHelpers.GetTransportBadgeClass(server.TransportType))">@server.TransportType.ToUpper()</span></td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Status</td>
+                                <td class="text-muted">@L["Status"]</td>
                                 <td><ServerStatusIndicator State="server.State" /></td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Auto Connect</td>
-                                <td>@(server.AutoConnect ? "Yes" : "No")</td>
+                                <td class="text-muted">@L["AutoConnect"]</td>
+                                <td>@(server.AutoConnect ? L["Yes"] : L["No"])</td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Encryption</td>
+                                <td class="text-muted">@L["Encryption"]</td>
                                 <td><code class="small">@server.NoisePattern</code></td>
                             </tr>
                         </tbody>
@@ -80,17 +82,17 @@ else
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Runtime Status</h5>
+                    <h5 class="mb-0">@L["RuntimeStatus"]</h5>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm">
                         <tbody>
                             <tr>
-                                <td class="text-muted">Active Connections</td>
+                                <td class="text-muted">@L["ActiveConnections"]</td>
                                 <td><span class="display-6 fw-bold">@server.ActiveConnections</span></td>
                             </tr>
                             <tr>
-                                <td class="text-muted">Uptime</td>
+                                <td class="text-muted">@L["Uptime"]</td>
                                 <td>@FormatUptime(server.Uptime)</td>
                             </tr>
                         </tbody>
@@ -104,7 +106,7 @@ else
                     else
                     {
                         <div class="alert alert-info mt-3">
-                            服务端未连接，暂无运行状态数据。
+                            @L["NotConnected"]
                         </div>
                     }
                 </div>
@@ -116,7 +118,7 @@ else
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">Latency History</h5>
+                        <h5 class="mb-0">@L["LatencyHistory"]</h5>
                     </div>
                     <div class="card-body">
                         <LatencyChart LatencyHistory="latencyHistory" />
@@ -130,14 +132,14 @@ else
         @if (server.State == ServerConnectionState.Connected)
         {
             <button class="btn btn-warning" @onclick="DisconnectAsync" disabled="@operationInProgress">
-                @(operationInProgress ? "操作中..." : "断开连接")
+                @(operationInProgress ? L["Operating"] : L["Disconnect"])
             </button>
         }
         else if (server.State == ServerConnectionState.Disconnected ||
                  server.State == ServerConnectionState.Failed)
         {
             <button class="btn btn-success" @onclick="ConnectAsync" disabled="@operationInProgress">
-                @(operationInProgress ? "操作中..." : "连接")
+                @(operationInProgress ? L["Operating"] : L["Connect"])
             </button>
         }
     </div>
@@ -168,8 +170,9 @@ else
             isLoading = true;
         try
         {
-            if (!DashboardService.GetSnapshotAsync().IsCompleted)
-                await DashboardService.GetSnapshotAsync();
+            var snapshot = DashboardService.GetSnapshotAsync();
+            if (!snapshot.IsCompleted)
+                await snapshot;
             server = DashboardService.GetServerViewModels().FirstOrDefault(s => s.Name == ServerName);
 
             if (server != null)
@@ -186,7 +189,7 @@ else
         }
         catch (Exception ex)
         {
-            errorMessage = $"Failed to load server data: {ex.Message}";
+            errorMessage = L["LoadFailed"] + ex.Message;
         }
         finally
         {
@@ -270,9 +273,9 @@ else
         Navigation.NavigateTo("/servers");
     }
 
-    private static string FormatUptime(TimeSpan? uptime)
+    private string FormatUptime(TimeSpan? uptime)
     {
-        if (!uptime.HasValue) return "Not connected";
+        if (!uptime.HasValue) return L["NotConnected"];
         var ts = uptime.Value;
         if (ts.TotalHours >= 1) return $"{(int)ts.TotalHours}h {ts.Minutes}m";
         if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes}m {ts.Seconds}s";

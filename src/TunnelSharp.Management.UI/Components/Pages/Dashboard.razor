@@ -1,11 +1,13 @@
 @page "/"
+@inherits CultureAwareComponentBase
 @implements IDisposable
 @inject DashboardService DashboardService
+@inject IStringLocalizer<TunnelSharp.Management.UI.Resources.Pages.Dashboard> L
 @rendermode InteractiveServer
 
-<PageTitle>Dashboard - TunnelSharp Management</PageTitle>
+<PageTitle>@L["Dashboard"] - TunnelSharp Management</PageTitle>
 
-<h3 class="mb-4">Dashboard</h3>
+<h3 class="mb-4">@L["Dashboard"]</h3>
 
 <div class="row g-4 mb-4">
     <div class="col-md-3">
@@ -13,7 +15,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">Active Connections</h6>
+                        <h6 class="card-title">@L["ActiveConnections"]</h6>
                         <h2 class="mb-0">@activeConnections</h2>
                     </div>
                     <i class="oi oi-people display-4"></i>
@@ -27,7 +29,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">Data Transferred</h6>
+                        <h6 class="card-title">@L["DataTransferred"]</h6>
                         <h2 class="mb-0">@totalDataTransferred</h2>
                     </div>
                     <i class="oi oi-transfer display-4"></i>
@@ -41,7 +43,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">Active Services</h6>
+                        <h6 class="card-title">@L["ActiveServices"]</h6>
                         <h2 class="mb-0">@activeServices</h2>
                     </div>
                     <i class="oi oi-list-rich display-4"></i>
@@ -55,7 +57,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h6 class="card-title">Server Health</h6>
+                        <h6 class="card-title">@L["ServerHealth"]</h6>
                         <h2 class="mb-0">@serverHealthStatus</h2>
                     </div>
                     <i class="oi oi-heart display-4"></i>
@@ -69,29 +71,29 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="mb-0">Server Statistics</h5>
+                <h5 class="mb-0">@L["ServerStatistics"]</h5>
             </div>
             <div class="card-body">
                 <table class="table table-striped">
                     <tbody>
                         <tr>
-                            <td>Uptime</td>
+                            <td>@L["Uptime"]</td>
                             <td>@uptime</td>
                         </tr>
                         <tr>
-                            <td>Peak Connections</td>
+                            <td>@L["PeakConnections"]</td>
                             <td>@peakConnections</td>
                         </tr>
                         <tr>
-                            <td>Total Connections</td>
+                            <td>@L["TotalConnections"]</td>
                             <td>@totalConnections</td>
                         </tr>
                         <tr>
-                            <td>Active Listeners</td>
+                            <td>@L["ActiveListeners"]</td>
                             <td>@activeListeners</td>
                         </tr>
                         <tr>
-                            <td>Error Rate</td>
+                            <td>@L["ErrorRate"]</td>
                             <td>@errorRate</td>
                         </tr>
                     </tbody>
@@ -103,12 +105,12 @@
     <div class="col-md-6">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="mb-0">Recent Activity</h5>
+                <h5 class="mb-0">@L["RecentActivity"]</h5>
             </div>
             <div class="card-body">
                 @if (recentActivities.Count == 0)
                 {
-                    <p class="text-muted">No recent activity</p>
+                    <p class="text-muted">@L["NoRecentActivity"]</p>
                 }
                 else
                 {
@@ -170,12 +172,11 @@
             totalConnections = snapshot.TotalConnections;
             errorRate = snapshot.ErrorRate.ToString("P1");
             uptime = FormatUptime(snapshot.Uptime);
-            serverHealthStatus = snapshot.ErrorRate < 0.05 ? "Healthy" : "Degraded";
+            serverHealthStatus = snapshot.ErrorRate < 0.05 ? L["Healthy"].Value : L["Degraded"].Value;
             recentActivities = snapshot.RecentActivities;
         }
         catch
         {
-            // Server not ready yet
         }
     }
 
@@ -195,10 +196,11 @@
     private static string FormatTime(DateTime utc) =>
         utc.ToString("HH:mm:ss");
 
-    public void Dispose()
+    public override void Dispose()
     {
         _cts.Cancel();
         _cts.Dispose();
         _timer?.Dispose();
+        base.Dispose();
     }
 }

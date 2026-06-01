@@ -1,10 +1,12 @@
 @page "/service"
+@inherits CultureAwareComponentBase
 @inject ClientConfigService ConfigService
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Pages.ServicePage> L
 @rendermode InteractiveServer
 
 <PageTitle>Services - TunnelSharp</PageTitle>
 
-<h3 class="mb-4">Proxy Services</h3>
+<h3 class="mb-4">@L["Title"]</h3>
 
 @if (!string.IsNullOrEmpty(statusMessage))
 {
@@ -18,14 +20,14 @@
     <div class="col-md-7">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Service List</h5>
-                <span class="badge bg-primary">@services.Count Services</span>
+                <h5 class="mb-0">@L["ServiceList"]</h5>
+                <span class="badge bg-primary">@string.Format(L["ServicesCount"], services.Count)</span>
             </div>
             <div class="card-body">
                 @if (services.Count == 0)
                 {
                     <div class="text-center text-muted py-4">
-                        No proxy services configured. Add a new service below.
+                        @L["NoServices"]
                     </div>
                 }
                 else
@@ -33,11 +35,11 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Type</th>
-                                <th>Local Port</th>
-                                <th>Remote Port</th>
-                                <th>Actions</th>
+                                <th>@L["ServiceName"]</th>
+                                <th>@L["ServiceType"]</th>
+                                <th>@L["LocalPort"]</th>
+                                <th>@L["RemotePort"]</th>
+                                <th>@L["Actions"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -70,15 +72,15 @@
     <div class="col-md-5">
         <div class="card h-100">
             <div class="card-header">
-                <h5 class="mb-0">@(isEditing ? "Edit Service" : "Add New Service")</h5>
+                <h5 class="mb-0">@(isEditing ? L["EditService"] : L["AddNewService"])</h5>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label class="form-label" for="svcName">Service Name</label>
+                    <label class="form-label" for="svcName">@L["ServiceName"]</label>
                     <input id="svcName" type="text" class="form-control" @bind="formName" placeholder="my-service" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="svcType">Service Type</label>
+                    <label class="form-label" for="svcType">@L["ServiceType"]</label>
                     <select id="svcType" class="form-select" @bind="formType">
                         <option value="tcp">TCP</option>
                         <option value="udp">UDP</option>
@@ -87,24 +89,24 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="svcLocalPort">Local Port</label>
+                    <label class="form-label" for="svcLocalPort">@L["LocalPort"]</label>
                     <input id="svcLocalPort" type="number" class="form-control" @bind="formLocalPort" min="1" max="65535" placeholder="8080" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="svcBindPort">Remote Port</label>
+                    <label class="form-label" for="svcBindPort">@L["RemotePort"]</label>
                     <input id="svcBindPort" type="number" class="form-control" @bind="formBindPort" min="1" max="65535" placeholder="Server bind port" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label" for="svcLocalAddr">Local Address</label>
+                    <label class="form-label" for="svcLocalAddr">@L["LocalAddress"]</label>
                     <input id="svcLocalAddr" type="text" class="form-control" @bind="formLocalAddr" placeholder="127.0.0.1" />
                 </div>
                 <div class="d-flex gap-2">
                     <button class="btn btn-primary" @onclick="SaveServiceAsync" disabled="@isSaving">
-                        @(isSaving ? "Saving..." : (isEditing ? "Update Service" : "Add Service"))
+                        @(isSaving ? L["Saving"] : (isEditing ? L["UpdateService"] : L["AddService"]))
                     </button>
                     @if (isEditing)
                     {
-                        <button class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+                        <button class="btn btn-secondary" @onclick="CancelEdit">@L["Cancel"]</button>
                     }
                 </div>
             </div>
@@ -112,7 +114,7 @@
     </div>
 </div>
 
-<p class="text-muted mt-3">Restart the client for configuration changes to take effect.</p>
+<p class="text-muted mt-3">@L["RestartNote"]</p>
 
 @code {
     private bool isSaving;
@@ -172,7 +174,7 @@
     {
         if (string.IsNullOrWhiteSpace(formName))
         {
-            statusMessage = "Service name cannot be empty.";
+            statusMessage = L["NameRequired"];
             isSuccess = false;
             return;
         }
@@ -213,12 +215,12 @@
             isEditing = false;
             editingName = string.Empty;
             isSuccess = true;
-            statusMessage = "Service saved. Restart the client to apply changes.";
+            statusMessage = L["SaveSuccess"];
         }
         catch (Exception ex)
         {
             isSuccess = false;
-            statusMessage = $"Failed to save: {ex.Message}";
+            statusMessage = L["SaveFailed"] + ex.Message;
         }
         finally
         {

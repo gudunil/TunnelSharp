@@ -1,23 +1,25 @@
 @page "/user-controller"
+@inherits CultureAwareComponentBase
 @implements IDisposable
 @inject ClientSessionService SessionService
 @inject ServerHostService HostService
+@inject IStringLocalizer<TunnelSharp.Management.UI.Resources.Pages.UserController> L
 @rendermode InteractiveServer
 
-<PageTitle>User Controller - TunnelSharp Management</PageTitle>
+<PageTitle>@L["Title"] - TunnelSharp Management</PageTitle>
 
-<h3 class="mb-4">User Management</h3>
+<h3 class="mb-4">@L["Title"]</h3>
 
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Connected Clients</h5>
-        <span class="badge bg-primary">@clients.Count Active Sessions</span>
+        <h5 class="mb-0">@L["ConnectedClients"]</h5>
+        <span class="badge bg-primary">@string.Format(L["ActiveSessions"], clients.Count)</span>
     </div>
     <div class="card-body">
         @if (clients.Count == 0)
         {
             <div class="text-center text-muted py-4">
-                No active client sessions
+                @L["NoActiveSessions"]
             </div>
         }
         else
@@ -25,11 +27,11 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Client ID</th>
-                        <th>Connected At</th>
-                        <th>Session Duration</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th>@L["ClientId"]</th>
+                        <th>@L["ConnectedAt"]</th>
+                        <th>@L["SessionDuration"]</th>
+                        <th>@L["Status"]</th>
+                        <th>@L["Actions"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -48,7 +50,7 @@
                                 @if (client.Status == "Connected")
                                 {
                                     <button class="btn btn-sm btn-outline-danger" @onclick="() => DisconnectClient(client.ClientId)">
-                                        Disconnect
+                                        @L["Disconnect"]
                                     </button>
                                 }
                             </td>
@@ -64,17 +66,17 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Session Statistics</h5>
+                <h5 class="mb-0">@L["SessionStatistics"]</h5>
             </div>
             <div class="card-body">
                 <table class="table table-sm">
                     <tbody>
                         <tr>
-                            <td>Total Sessions</td>
+                            <td>@L["TotalSessions"]</td>
                             <td><strong>@SessionService.TotalSessionsToday</strong></td>
                         </tr>
                         <tr>
-                            <td>Peak Concurrent</td>
+                            <td>@L["PeakConcurrent"]</td>
                             <td><strong>@peakConnections</strong></td>
                         </tr>
                     </tbody>
@@ -86,17 +88,17 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Server Info</h5>
+                <h5 class="mb-0">@L["ServerInfo"]</h5>
             </div>
             <div class="card-body">
                 <table class="table table-sm">
                     <tbody>
                         <tr>
-                            <td>Active Connections</td>
+                            <td>@L["ActiveConnections"]</td>
                             <td><strong>@activeConnections</strong></td>
                         </tr>
                         <tr>
-                            <td>Active Listeners</td>
+                            <td>@L["ActiveListeners"]</td>
                             <td><strong>@activeListeners</strong></td>
                         </tr>
                     </tbody>
@@ -142,7 +144,6 @@
         }
         catch
         {
-            // Server not ready
         }
     }
 
@@ -159,10 +160,11 @@
                 ? $"{(int)ts.TotalMinutes}m {ts.Seconds}s"
                 : $"{ts.Seconds}s";
 
-    public void Dispose()
+    public override void Dispose()
     {
         _cts.Cancel();
         _cts.Dispose();
         _timer?.Dispose();
+        base.Dispose();
     }
 }

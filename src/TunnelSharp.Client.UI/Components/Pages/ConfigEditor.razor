@@ -1,10 +1,12 @@
 @page "/config-editor"
+@inherits CultureAwareComponentBase
 @inject ClientConfigService ConfigService
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Pages.ConfigEditor> L
 @rendermode InteractiveServer
 
 <PageTitle>Config Editor - TunnelSharp</PageTitle>
 
-<h3 class="mb-4">Configuration Editor</h3>
+<h3 class="mb-4">@L["Title"]</h3>
 
 @if (!string.IsNullOrEmpty(statusMessage))
 {
@@ -16,19 +18,19 @@
 
 <ul class="nav nav-tabs mb-4">
     <li class="nav-item">
-        <button class="nav-link @(activeTab == "connection" ? "active" : "")" @onclick='() => activeTab = "connection"'>Connection</button>
+        <button class="nav-link @(activeTab == "connection" ? "active" : "")" @onclick='() => activeTab = "connection"'>@L["Connection"]</button>
     </li>
     <li class="nav-item">
-        <button class="nav-link @(activeTab == "security" ? "active" : "")" @onclick='() => activeTab = "security"'>Security</button>
+        <button class="nav-link @(activeTab == "security" ? "active" : "")" @onclick='() => activeTab = "security"'>@L["Security"]</button>
     </li>
     <li class="nav-item">
-        <button class="nav-link @(activeTab == "p2p" ? "active" : "")" @onclick='() => activeTab = "p2p"'>P2P</button>
+        <button class="nav-link @(activeTab == "p2p" ? "active" : "")" @onclick='() => activeTab = "p2p"'>@L["P2P"]</button>
     </li>
     <li class="nav-item">
-        <button class="nav-link @(activeTab == "system" ? "active" : "")" @onclick='() => activeTab = "system"'>System</button>
+        <button class="nav-link @(activeTab == "system" ? "active" : "")" @onclick='() => activeTab = "system"'>@L["System"]</button>
     </li>
     <li class="nav-item">
-        <button class="nav-link @(activeTab == "preview" ? "active" : "")" @onclick='() => activeTab = "preview"'>TOML Preview</button>
+        <button class="nav-link @(activeTab == "preview" ? "active" : "")" @onclick='() => activeTab = "preview"'>@L["TomlPreview"]</button>
     </li>
 </ul>
 
@@ -38,34 +40,34 @@
         <div class="col-md-6">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Transport Protocol</h5>
+                    <h5 class="mb-0">@L["TransportProtocol"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label" for="transportProtocol">Transport Protocol</label>
+                        <label class="form-label" for="transportProtocol">@L["TransportProtocol"]</label>
                         <select id="transportProtocol" class="form-select" @bind="transportProtocol">
-                            <option value="tcp">TCP + Mux (Frame-level Multiplexing)</option>
-                            <option value="quic">QUIC (Native Multiplexing)</option>
+                            <option value="tcp">@L["TcpMux"]</option>
+                            <option value="quic">@L["QuicNative"]</option>
                         </select>
-                        <div class="form-text">TCP by default, QUIC as high-performance option</div>
+                        <div class="form-text">@L["TransportProtocolDesc"]</div>
                     </div>
                 </div>
             </div>
 
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Encryption</h5>
+                    <h5 class="mb-0">@L["Encryption"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label" for="noisePattern">Noise Encryption Pattern</label>
+                        <label class="form-label" for="noisePattern">@L["NoisePattern"]</label>
                         <input id="noisePattern" type="text" class="form-control" @bind="noisePattern" placeholder="Noise_XX_25519_ChaChaPoly_SHA256" />
-                        <div class="form-text">Supports XX or XK patterns</div>
+                        <div class="form-text">@L["NoisePatternDesc"]</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="noiseRemotePubKey">Noise Remote Public Key (Base64)</label>
-                        <textarea id="noiseRemotePubKey" class="form-control" @bind="noiseRemotePubKey" rows="3" placeholder="Enter remote server public key..."></textarea>
-                        <div class="form-text">Required for XK pattern</div>
+                        <label class="form-label" for="noiseRemotePubKey">@L["NoiseRemotePubKey"]</label>
+                        <textarea id="noiseRemotePubKey" class="form-control" @bind="noiseRemotePubKey" rows="3" placeholder="@L["NoiseRemotePubKeyPlaceholder"]"></textarea>
+                        <div class="form-text">@L["NoiseRemotePubKeyDesc"]</div>
                     </div>
                 </div>
             </div>
@@ -74,31 +76,31 @@
         <div class="col-md-6">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Connection Parameters</h5>
+                    <h5 class="mb-0">@L["ConnectionParams"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label" for="healthCheckInterval">Health Check Interval (seconds)</label>
+                        <label class="form-label" for="healthCheckInterval">@L["HealthCheckInterval"]</label>
                         <input id="healthCheckInterval" type="number" class="form-control" @bind="healthCheckInterval" min="5" max="300" />
-                        <div class="form-text">Default: 10s, Range: 5-300</div>
+                        <div class="form-text">@L["HealthCheckIntervalDesc"]</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="healthCheckTimeout">Health Check Timeout (seconds)</label>
+                        <label class="form-label" for="healthCheckTimeout">@L["HealthCheckTimeout"]</label>
                         <input id="healthCheckTimeout" type="number" class="form-control" @bind="healthCheckTimeout" min="1" max="60" />
-                        <div class="form-text">Default: 5s, Range: 1-60</div>
+                        <div class="form-text">@L["HealthCheckTimeoutDesc"]</div>
                     </div>
                 </div>
             </div>
 
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">TLS Settings</h5>
+                    <h5 class="mb-0">@L["TlsSettings"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3 form-check form-switch">
                         <input id="tlsInsecure" type="checkbox" class="form-check-input" @bind="tlsInsecure" />
-                        <label class="form-check-label" for="tlsInsecure">TLS Insecure Mode</label>
-                        <div class="form-text">Skip certificate verification, for development only</div>
+                        <label class="form-check-label" for="tlsInsecure">@L["TlsInsecure"]</label>
+                        <div class="form-text">@L["TlsInsecureDesc"]</div>
                     </div>
                 </div>
             </div>
@@ -111,34 +113,34 @@ else if (activeTab == "security")
         <div class="col-md-6">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Authentication</h5>
+                    <h5 class="mb-0">@L["Authentication"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label" for="authMethod">Auth Mode</label>
+                        <label class="form-label" for="authMethod">@L["AuthMode"]</label>
                         <select id="authMethod" class="form-select" @bind="authMethod">
-                            <option value="token">Token Authentication</option>
-                            <option value="password">Password Authentication</option>
-                            <option value="dual">Dual Auth (Token + Password)</option>
+                            <option value="token">@L["TokenAuth"]</option>
+                            <option value="password">@L["PasswordAuth"]</option>
+                            <option value="dual">@L["DualAuth"]</option>
                         </select>
-                        <div class="form-text">Dual authentication provides the highest security level</div>
+                        <div class="form-text">@L["DualAuthDesc"]</div>
                     </div>
 
                     @if (authMethod == "token" || authMethod == "dual")
                     {
                         <div class="mb-3">
-                            <label class="form-label" for="authToken">Access Token</label>
-                            <input id="authToken" type="password" class="form-control" @bind="authToken" placeholder="Enter access token" />
-                            <div class="form-text">Server-configured access token</div>
+                            <label class="form-label" for="authToken">@L["AccessToken"]</label>
+                            <input id="authToken" type="password" class="form-control" @bind="authToken" placeholder="@L["AccessTokenPlaceholder"]" />
+                            <div class="form-text">@L["AccessTokenDesc"]</div>
                         </div>
                     }
 
                     @if (authMethod == "password" || authMethod == "dual")
                     {
                         <div class="mb-3">
-                            <label class="form-label" for="authPassword">Password</label>
-                            <input id="authPassword" type="password" class="form-control" @bind="authPassword" placeholder="Enter password" />
-                            <div class="form-text">Transmitted over secure channel</div>
+                            <label class="form-label" for="authPassword">@L["PasswordLabel"]</label>
+                            <input id="authPassword" type="password" class="form-control" @bind="authPassword" placeholder="@L["PasswordPlaceholder"]" />
+                            <div class="form-text">@L["PasswordDesc"]</div>
                         </div>
                     }
                 </div>
@@ -148,20 +150,20 @@ else if (activeTab == "security")
         <div class="col-md-6">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Encryption Info</h5>
+                    <h5 class="mb-0">@L["EncryptionInfo"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label">Noise Encryption Pattern</label>
+                        <label class="form-label">@L["NoisePattern"]</label>
                         <input type="text" class="form-control" value="@noisePattern" readonly />
-                        <div class="form-text">End-to-end encryption via Noise Protocol</div>
+                        <div class="form-text">@L["EndToEndEncryption"]</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">TLS Certificate</label>
-                        <input type="text" class="form-control" value="@(tlsInsecure ? "Skipped (Insecure Mode)" : "Managed by transport layer")" readonly />
+                        <label class="form-label">@L["TlsCertificate"]</label>
+                        <input type="text" class="form-control" value="@(tlsInsecure ? L["SkippedInsecureMode"] : L["ManagedByTransport"])" readonly />
                         @if (tlsInsecure)
                         {
-                            <div class="form-text text-danger">Certificate verification is disabled</div>
+                            <div class="form-text text-danger">@L["CertVerificationDisabled"]</div>
                         }
                     </div>
                 </div>
@@ -175,38 +177,38 @@ else if (activeTab == "p2p")
         <div class="col-md-6">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">P2P Toggle</h5>
+                    <h5 class="mb-0">@L["P2pToggle"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3 form-check form-switch">
                         <input id="p2pEnabled" type="checkbox" class="form-check-input" @bind="p2pEnabled" />
-                        <label class="form-check-label" for="p2pEnabled">Enable P2P Traversal</label>
-                        <div class="form-text">Attempt direct connection to reduce latency</div>
+                        <label class="form-check-label" for="p2pEnabled">@L["EnableP2p"]</label>
+                        <div class="form-text">@L["EnableP2pDesc"]</div>
                     </div>
                     <div class="mb-3 form-check form-switch">
                         <input id="preferDirect" type="checkbox" class="form-check-input" @bind="preferDirect" />
-                        <label class="form-check-label" for="preferDirect">Prefer Direct Connection</label>
-                        <div class="form-text">Try direct first, fall back to relay on failure</div>
+                        <label class="form-check-label" for="preferDirect">@L["PreferDirect"]</label>
+                        <div class="form-text">@L["PreferDirectDesc"]</div>
                     </div>
                 </div>
             </div>
 
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">TURN Relay Server</h5>
+                    <h5 class="mb-0">@L["TurnRelayServer"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label" for="turnUrl">TURN Server URL</label>
+                        <label class="form-label" for="turnUrl">@L["TurnServerUrl"]</label>
                         <input id="turnUrl" type="text" class="form-control" @bind="turnUrl" placeholder="turn:turn.example.com:3478" />
-                        <div class="form-text">Relay server used when direct connection fails</div>
+                        <div class="form-text">@L["TurnServerUrlDesc"]</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="turnUsername">TURN Username</label>
+                        <label class="form-label" for="turnUsername">@L["TurnUsername"]</label>
                         <input id="turnUsername" type="text" class="form-control" @bind="turnUsername" placeholder="Username" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="turnPassword">TURN Password</label>
+                        <label class="form-label" for="turnPassword">@L["TurnPassword"]</label>
                         <input id="turnPassword" type="password" class="form-control" @bind="turnPassword" placeholder="Password" />
                     </div>
                 </div>
@@ -216,9 +218,9 @@ else if (activeTab == "p2p")
         <div class="col-md-6">
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">STUN Servers</h5>
+                    <h5 class="mb-0">@L["StunServers"]</h5>
                     <button class="btn btn-sm btn-outline-primary" @onclick="AddStun">
-                        <i class="oi oi-plus me-1"></i> Add
+                        <i class="oi oi-plus me-1"></i> @L["Add"]
                     </button>
                 </div>
                 <div class="card-body">
@@ -243,11 +245,11 @@ else if (activeTab == "system")
         <div class="col-md-6">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">Log Settings</h5>
+                    <h5 class="mb-0">@L["LogSettings"]</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label">Log Level</label>
+                        <label class="form-label">@L["LogLevel"]</label>
                         <select class="form-select" @bind="logLevel">
                             <option value="trace">Trace</option>
                             <option value="debug">Debug</option>
@@ -255,12 +257,12 @@ else if (activeTab == "system")
                             <option value="warn">Warn</option>
                             <option value="error">Error</option>
                         </select>
-                        <div class="form-text">Application log output level</div>
+                        <div class="form-text">@L["LogLevelDesc"]</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Log File Path</label>
+                        <label class="form-label">@L["LogFilePath"]</label>
                         <input type="text" class="form-control" @bind="logFilePath" placeholder="/var/log/tunnelsharp/client.log" />
-                        <div class="form-text">Log file path, leave empty to output to console only</div>
+                        <div class="form-text">@L["LogFilePathDesc"]</div>
                     </div>
                 </div>
             </div>
@@ -271,9 +273,9 @@ else if (activeTab == "preview")
 {
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">TOML Preview</h5>
+            <h5 class="mb-0">@L["TomlPreview"]</h5>
             <button class="btn btn-sm btn-outline-primary" @onclick="RefreshToml">
-                <i class="oi oi-reload"></i> Refresh
+                <i class="oi oi-reload"></i> @L["Refresh"]
             </button>
         </div>
         <div class="card-body">
@@ -286,12 +288,12 @@ else if (activeTab == "preview")
 {
     <div class="d-flex gap-2 mt-4">
         <button class="btn btn-primary" @onclick="SaveAsync" disabled="@isSaving">
-            @(isSaving ? "Saving..." : "Save Configuration")
+            @(isSaving ? L["Saving"] : L["SaveConfiguration"])
         </button>
-        <button class="btn btn-secondary" @onclick="Reset">Reset</button>
+        <button class="btn btn-secondary" @onclick="Reset">@L["Reset"]</button>
     </div>
 
-    <p class="text-muted mt-3">Restart the client for configuration changes to take effect.</p>
+    <p class="text-muted mt-3">@L["RestartNote"]</p>
 }
 
 @code {
@@ -386,7 +388,7 @@ else if (activeTab == "preview")
         logLevel = config.Client.LogLevel;
         logFilePath = config.Client.LogFile;
 
-        // TOML
+        // TOML Preview
         currentToml = ConfigService.GetCurrentToml();
     }
 
@@ -460,12 +462,12 @@ else if (activeTab == "preview")
             await ConfigService.SaveAsync(config);
             currentToml = ConfigService.GetCurrentToml();
             isSuccess = true;
-            statusMessage = "Configuration saved successfully. Restart the client to apply changes.";
+            statusMessage = L["SaveSuccess"];
         }
         catch (Exception ex)
         {
             isSuccess = false;
-            statusMessage = $"Failed to save: {ex.Message}";
+            statusMessage = L["SaveFailed"] + ex.Message;
         }
         finally
         {

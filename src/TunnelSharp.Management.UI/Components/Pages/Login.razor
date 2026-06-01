@@ -1,27 +1,28 @@
 @page "/login"
 @layout LoginLayout
+@inject IStringLocalizer<TunnelSharp.Management.UI.Resources.Pages.Login> L
 
-<PageTitle>Login - TunnelSharp Management</PageTitle>
+<PageTitle>@L["Login"] - TunnelSharp Management</PageTitle>
 
 <div class="card shadow" style="width: 400px;">
     <div class="card-body p-4">
-        <h4 class="card-title text-center mb-4">TunnelSharp Management</h4>
+        <h4 class="card-title text-center mb-4">@L["Title"]</h4>
 
         @if (!string.IsNullOrEmpty(ErrorMessage))
         {
-            <div class="alert alert-danger" role="alert">Invalid username or password</div>
+            <div class="alert alert-danger" role="alert">@L["InvalidCredentials"]</div>
         }
 
         <form method="post" action="/api/login">
             <div class="mb-3">
-                <label class="form-label">Username</label>
+                <label class="form-label">@L["Username"]</label>
                 <input type="text" name="username" class="form-control" autocomplete="username" required />
             </div>
             <div class="mb-3">
-                <label class="form-label">Password</label>
+                <label class="form-label">@L["Password"]</label>
                 <input type="password" name="password" class="form-control" autocomplete="current-password" required />
             </div>
-            <button type="submit" class="btn btn-primary w-100">Login</button>
+            <button type="submit" class="btn btn-primary w-100">@L["Login"]</button>
         </form>
     </div>
 </div>

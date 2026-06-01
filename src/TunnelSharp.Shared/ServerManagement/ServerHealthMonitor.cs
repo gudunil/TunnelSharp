@@ -102,17 +102,9 @@ public sealed class ServerHealthMonitor : IAsyncDisposable
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(_healthCheckTimeout);
 
-            if (server.State.Current == ServerConnectionState.Connected)
-            {
-                // 已连接：尝试重连（ConnectAsync 内部会检测已连接状态并跳过）
-                // 通过实际网络往返测量真实延迟
-                await _manager.ConnectAsync(_serverName, cts.Token).ConfigureAwait(false);
-            }
-            else
-            {
-                // 未连接：尝试重连
-                await _manager.ConnectAsync(_serverName, cts.Token).ConfigureAwait(false);
-            }
+            // 尝试连接/重连（ConnectAsync 内部会检测已连接状态并跳过）
+            // 通过实际网络往返测量真实延迟
+            await _manager.ConnectAsync(_serverName, cts.Token).ConfigureAwait(false);
 
             sw.Stop();
 

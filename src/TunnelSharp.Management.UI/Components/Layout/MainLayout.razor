@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
+@inject IStringLocalizer<TunnelSharp.Management.UI.Resources.Components.MainLayout> L
 
 <AuthorizeView>
     <Authorized>
@@ -16,13 +17,12 @@
         </div>
     </Authorized>
     <NotAuthorized>
-        @* LoginLayout 不含 AuthorizeView，不会导致重定向循环 *@
         @{ Navigation.NavigateTo("/login", forceLoad: true); }
     </NotAuthorized>
 </AuthorizeView>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">Dismiss</span>
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
+    <span class="dismiss">@L["Dismiss"]</span>
 </div>

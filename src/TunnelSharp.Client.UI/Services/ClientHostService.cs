@@ -39,31 +39,6 @@ public sealed class ClientHostService : IHostedService, IAsyncDisposable
     /// </summary>
     public Task AppReady => _started.Task;
 
-    /// <summary>
-    /// 服务端连接成功事件
-    /// </summary>
-    public event Func<string, ValueTask>? ServerConnected;
-
-    /// <summary>
-    /// 服务端断开连接事件
-    /// </summary>
-    public event Func<string, ValueTask>? ServerDisconnected;
-
-    /// <summary>
-    /// 服务端连接失败事件
-    /// </summary>
-    public event Func<string, ValueTask>? ServerConnectionFailed;
-
-    /// <summary>
-    /// 故障转移事件（失败服务端, 新服务端）
-    /// </summary>
-    public event Func<string, string, ValueTask>? ServerFailover;
-
-    /// <summary>
-    /// 服务端健康状态变更事件（服务端名, 新状态）
-    /// </summary>
-    public event Func<string, string, ValueTask>? ServerHealthChanged;
-
     /// <inheritdoc />
     public async Task StartAsync(CancellationToken ct)
     {
@@ -80,19 +55,17 @@ public sealed class ClientHostService : IHostedService, IAsyncDisposable
     /// <inheritdoc />
     public async Task StopAsync(CancellationToken ct)
     {
-        foreach (var unsub in _unsubscribeActions)
-            unsub();
-        _unsubscribeActions.Clear();
-
-        if (_app != null)
-        {
-            _activityLog.Log("Client stopping...");
-            await _app.DisposeAsync();
-        }
+        _activityLog.Log("Client stopping...");
+        await CleanupAsync();
     }
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
+    {
+        await CleanupAsync();
+    }
+
+    private async ValueTask CleanupAsync()
     {
         foreach (var unsub in _unsubscribeActions)
             unsub();
@@ -109,40 +82,30 @@ public sealed class ClientHostService : IHostedService, IAsyncDisposable
         _unsubscribeActions.Add(_app.EventBus.Subscribe<ServerConnectedEvent>((evt, _) =>
         {
             _activityLog.Log($"Connected to server: {evt.ServerName}");
-            if (ServerConnected != null)
-                return ServerConnected(evt.ServerName);
             return ValueTask.CompletedTask;
         }));
 
         _unsubscribeActions.Add(_app.EventBus.Subscribe<ServerDisconnectedEvent>((evt, _) =>
         {
             _activityLog.Log($"Disconnected from server: {evt.ServerName}");
-            if (ServerDisconnected != null)
-                return ServerDisconnected(evt.ServerName);
             return ValueTask.CompletedTask;
         }));
 
         _unsubscribeActions.Add(_app.EventBus.Subscribe<ServerConnectionFailedEvent>((evt, _) =>
         {
             _activityLog.Log($"Connection failed: {evt.ServerName}");
-            if (ServerConnectionFailed != null)
-                return ServerConnectionFailed(evt.ServerName);
             return ValueTask.CompletedTask;
         }));
 
         _unsubscribeActions.Add(_app.EventBus.Subscribe<ServerFailoverEvent>((evt, _) =>
         {
             _activityLog.Log($"Failover: {evt.FailedServer} -> {evt.NewServer}");
-            if (ServerFailover != null)
-                return ServerFailover(evt.FailedServer, evt.NewServer);
             return ValueTask.CompletedTask;
         }));
 
         _unsubscribeActions.Add(_app.EventBus.Subscribe<ServerHealthChangedEvent>((evt, _) =>
         {
             _activityLog.Log($"Health changed: {evt.ServerName} -> {evt.NewStatus}");
-            if (ServerHealthChanged != null)
-                return ServerHealthChanged(evt.ServerName, evt.NewStatus.ToString());
             return ValueTask.CompletedTask;
         }));
     }

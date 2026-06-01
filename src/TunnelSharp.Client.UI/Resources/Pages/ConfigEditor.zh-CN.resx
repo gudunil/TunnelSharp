@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>配置编辑器</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>安全</value>
+  </data>
+  <data name="P2P" xml:space="preserve">
+    <value>P2P</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="TomlPreview" xml:space="preserve">
+    <value>TOML 预览</value>
+  </data>
+  <data name="TransportProtocol" xml:space="preserve">
+    <value>传输协议</value>
+  </data>
+  <data name="TransportProtocolDesc" xml:space="preserve">
+    <value>默认 TCP，QUIC 为高性能选项</value>
+  </data>
+  <data name="TcpMux" xml:space="preserve">
+    <value>TCP + Mux（帧级多路复用）</value>
+  </data>
+  <data name="QuicNative" xml:space="preserve">
+    <value>QUIC（原生多路复用）</value>
+  </data>
+  <data name="Encryption" xml:space="preserve">
+    <value>加密</value>
+  </data>
+  <data name="NoisePattern" xml:space="preserve">
+    <value>Noise 加密模式</value>
+  </data>
+  <data name="NoisePatternDesc" xml:space="preserve">
+    <value>支持 XX 或 XK 模式</value>
+  </data>
+  <data name="NoiseRemotePubKey" xml:space="preserve">
+    <value>Noise 远程公钥（Base64）</value>
+  </data>
+  <data name="NoiseRemotePubKeyPlaceholder" xml:space="preserve">
+    <value>输入远程服务器公钥...</value>
+  </data>
+  <data name="NoiseRemotePubKeyDesc" xml:space="preserve">
+    <value>XK 模式必需</value>
+  </data>
+  <data name="ConnectionParams" xml:space="preserve">
+    <value>连接参数</value>
+  </data>
+  <data name="HealthCheckInterval" xml:space="preserve">
+    <value>健康检查间隔（秒）</value>
+  </data>
+  <data name="HealthCheckIntervalDesc" xml:space="preserve">
+    <value>默认：10秒，范围：5-300</value>
+  </data>
+  <data name="HealthCheckTimeout" xml:space="preserve">
+    <value>健康检查超时（秒）</value>
+  </data>
+  <data name="HealthCheckTimeoutDesc" xml:space="preserve">
+    <value>默认：5秒，范围：1-60</value>
+  </data>
+  <data name="TlsSettings" xml:space="preserve">
+    <value>TLS 设置</value>
+  </data>
+  <data name="TlsInsecure" xml:space="preserve">
+    <value>TLS 不安全模式</value>
+  </data>
+  <data name="TlsInsecureDesc" xml:space="preserve">
+    <value>跳过证书验证，仅用于开发</value>
+  </data>
+  <data name="Authentication" xml:space="preserve">
+    <value>认证</value>
+  </data>
+  <data name="AuthMode" xml:space="preserve">
+    <value>认证模式</value>
+  </data>
+  <data name="TokenAuth" xml:space="preserve">
+    <value>Token 认证</value>
+  </data>
+  <data name="PasswordAuth" xml:space="preserve">
+    <value>密码认证</value>
+  </data>
+  <data name="DualAuth" xml:space="preserve">
+    <value>双重认证（Token + 密码）</value>
+  </data>
+  <data name="DualAuthDesc" xml:space="preserve">
+    <value>双重认证提供最高安全级别</value>
+  </data>
+  <data name="AccessToken" xml:space="preserve">
+    <value>访问令牌</value>
+  </data>
+  <data name="AccessTokenPlaceholder" xml:space="preserve">
+    <value>输入访问令牌</value>
+  </data>
+  <data name="AccessTokenDesc" xml:space="preserve">
+    <value>服务端配置的访问令牌</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="PasswordPlaceholder" xml:space="preserve">
+    <value>输入密码</value>
+  </data>
+  <data name="PasswordDesc" xml:space="preserve">
+    <value>通过安全通道传输</value>
+  </data>
+  <data name="EncryptionInfo" xml:space="preserve">
+    <value>加密信息</value>
+  </data>
+  <data name="EndToEndEncryption" xml:space="preserve">
+    <value>通过 Noise Protocol 端到端加密</value>
+  </data>
+  <data name="TlsCertificate" xml:space="preserve">
+    <value>TLS 证书</value>
+  </data>
+  <data name="SkippedInsecureMode" xml:space="preserve">
+    <value>已跳过（不安全模式）</value>
+  </data>
+  <data name="ManagedByTransport" xml:space="preserve">
+    <value>由传输层管理</value>
+  </data>
+  <data name="CertVerificationDisabled" xml:space="preserve">
+    <value>证书验证已禁用</value>
+  </data>
+  <data name="P2pToggle" xml:space="preserve">
+    <value>P2P 开关</value>
+  </data>
+  <data name="EnableP2p" xml:space="preserve">
+    <value>启用 P2P 穿透</value>
+  </data>
+  <data name="EnableP2pDesc" xml:space="preserve">
+    <value>尝试直连以降低延迟</value>
+  </data>
+  <data name="PreferDirect" xml:space="preserve">
+    <value>优先直连</value>
+  </data>
+  <data name="PreferDirectDesc" xml:space="preserve">
+    <value>优先尝试直连，失败后回退到中继</value>
+  </data>
+  <data name="TurnRelayServer" xml:space="preserve">
+    <value>TURN 中继服务器</value>
+  </data>
+  <data name="TurnServerUrl" xml:space="preserve">
+    <value>TURN 服务器 URL</value>
+  </data>
+  <data name="TurnServerUrlDesc" xml:space="preserve">
+    <value>直连失败时使用的中继服务器</value>
+  </data>
+  <data name="TurnUsername" xml:space="preserve">
+    <value>TURN 用户名</value>
+  </data>
+  <data name="TurnPassword" xml:space="preserve">
+    <value>TURN 密码</value>
+  </data>
+  <data name="StunServers" xml:space="preserve">
+    <value>STUN 服务器</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="LogSettings" xml:space="preserve">
+    <value>日志设置</value>
+  </data>
+  <data name="LogLevel" xml:space="preserve">
+    <value>日志级别</value>
+  </data>
+  <data name="LogLevelDesc" xml:space="preserve">
+    <value>应用日志输出级别</value>
+  </data>
+  <data name="LogFilePath" xml:space="preserve">
+    <value>日志文件路径</value>
+  </data>
+  <data name="LogFilePathDesc" xml:space="preserve">
+    <value>日志文件路径，留空则仅输出到控制台</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Saving" xml:space="preserve">
+    <value>保存中...</value>
+  </data>
+  <data name="SaveConfiguration" xml:space="preserve">
+    <value>保存配置</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="RestartNote" xml:space="preserve">
+    <value>重启客户端以使配置更改生效。</value>
+  </data>
+  <data name="SaveSuccess" xml:space="preserve">
+    <value>配置保存成功。重启客户端以应用更改。</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>保存失败：</value>
+  </data>
+</root>

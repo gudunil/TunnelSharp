@@ -1,7 +1,8 @@
 @namespace TunnelSharp.Client.UI.Components
+@inject IStringLocalizer<TunnelSharp.Client.UI.Resources.Components.LatencyChart> L
 
 <div class="latency-chart p-3 border rounded">
-    <div class="fw-bold mb-3">Latency History</div>
+    <div class="fw-bold mb-3">@L["LatencyHistory"]</div>
 
     <div class="chart-container" style="height: 150px; display: flex; align-items: flex-end; gap: 2px;">
         @foreach (var latency in LatencyHistory)
@@ -14,8 +15,8 @@
     </div>
 
     <div class="d-flex justify-content-between mt-2 small text-muted">
-        <span>Oldest</span>
-        <span>Latest: @LatencyHistory.LastOrDefault().ToString("F1") ms</span>
+        <span>@L["Oldest"]</span>
+        <span>@L["Latest"]: @LatencyHistory.LastOrDefault().ToString("F1") ms</span>
     </div>
 </div>
 

@@ -66,10 +66,11 @@ public sealed class ClientDashboardService
     {
         var statuses = _host.App.ServerManager?.GetAllStatuses() ?? [];
         var servers = _config.Client.Servers;
+        var serverLookup = servers.ToDictionary(x => x.Name);
 
         return statuses.Select(s =>
         {
-            var cfg = servers.FirstOrDefault(x => x.Name == s.Name);
+            serverLookup.TryGetValue(s.Name, out var cfg);
             return new ServerViewModel
             {
                 Name = s.Name,

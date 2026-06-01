@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="xunit" Version="2.9.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.*" />
     <PackageReference Include="FluentAssertions" Version="7.0.*" />
@@ -16,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\TunnelSharp.Server\TunnelSharp.Server.csproj" />
+    <ProjectReference Include="..\..\src\TunnelSharp.Management.UI\TunnelSharp.Management.UI.csproj" />
     <ProjectReference Include="..\TunnelSharp.Shared.Tests\TunnelSharp.Shared.Tests.csproj" />
   </ItemGroup>
 
