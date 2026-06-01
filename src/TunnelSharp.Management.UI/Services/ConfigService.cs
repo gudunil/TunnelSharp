@@ -9,10 +9,10 @@ namespace TunnelSharp.Management.UI.Services;
 public sealed class ConfigService
 {
     private readonly TomlConfigProvider _tomlProvider;
-    private readonly ServerSection _currentConfig;
+    private readonly ServerConfig _currentConfig;
     private readonly string _configPath;
 
-    public ConfigService(TomlConfigProvider tomlProvider, ServerSection currentConfig, string configPath)
+    public ConfigService(TomlConfigProvider tomlProvider, ServerConfig currentConfig, string configPath)
     {
         _tomlProvider = tomlProvider;
         _currentConfig = currentConfig;
@@ -22,13 +22,13 @@ public sealed class ConfigService
     /// <summary>
     /// 获取当前运行中的配置对象
     /// </summary>
-    public ServerConfig GetCurrentConfig() => new() { Server = _currentConfig };
+    public ServerConfig GetCurrentConfig() => _currentConfig;
 
     /// <summary>
     /// 获取当前配置的 TOML 文本表示
     /// </summary>
     public string GetCurrentToml() =>
-        _tomlProvider.SerializeServerConfig(GetCurrentConfig());
+        _tomlProvider.SerializeServerConfig(_currentConfig);
 
     /// <summary>
     /// 保存配置到原 TOML 文件

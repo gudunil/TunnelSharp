@@ -298,8 +298,11 @@ public sealed class ConfigHistoryTests : IAsyncDisposable
             {
                 BindAddr = "0.0.0.0",
                 BindPort = port,
-                DashboardAddr = "0.0.0.0",
-                DashboardPort = 7500,
+                Ui = new ServerUiConfig
+                {
+                    BindAddr = "0.0.0.0",
+                    BindPort = 7500,
+                },
                 Auth = new AuthConfig
                 {
                     Method = "dual",

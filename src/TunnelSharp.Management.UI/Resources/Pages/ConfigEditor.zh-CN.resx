@@ -76,7 +76,7 @@
   <data name="LogLevel" xml:space="preserve">
     <value>日志级别</value>
   </data>
-  <data name="DashboardPort" xml:space="preserve">
+  <data name="UiBindPort" xml:space="preserve">
     <value>仪表盘端口</value>
   </data>
   <data name="SaveConfiguration" xml:space="preserve">

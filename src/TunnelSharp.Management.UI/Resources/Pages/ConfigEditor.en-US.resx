@@ -76,7 +76,7 @@
   <data name="LogLevel" xml:space="preserve">
     <value>Log Level</value>
   </data>
-  <data name="DashboardPort" xml:space="preserve">
+  <data name="UiBindPort" xml:space="preserve">
     <value>Dashboard Port</value>
   </data>
   <data name="SaveConfiguration" xml:space="preserve">

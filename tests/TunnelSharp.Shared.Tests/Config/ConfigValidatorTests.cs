@@ -13,8 +13,11 @@ public sealed class ConfigValidatorTests
         {
             BindAddr = "0.0.0.0",
             BindPort = 7000,
-            DashboardAddr = "0.0.0.0",
-            DashboardPort = 7500,
+            Ui = new ServerUiConfig
+            {
+                BindAddr = "0.0.0.0",
+                BindPort = 7500,
+            },
             Auth = new AuthConfig
             {
                 Method = "dual",
@@ -102,15 +105,15 @@ public sealed class ConfigValidatorTests
     }
 
     [Fact]
-    public void ValidateServerConfig_WithInvalidDashboardPort_ShouldReturnError()
+    public void ValidateServerConfig_WithInvalidUiBindPort_ShouldReturnError()
     {
         var config = CreateValidServerConfig();
-        config.Server.DashboardPort = -100;
+        config.Server.Ui.BindPort = -100;
 
         var result = _validator.ValidateServerConfig(config);
 
         result.IsValid.Should().BeFalse();
-        result.Errors.Should().Contain(e => e.Field == "server.dashboard_port");
+        result.Errors.Should().Contain(e => e.Field == "server.ui.bind_port");
     }
 
     [Fact]
@@ -312,7 +315,10 @@ public sealed class ConfigValidatorTests
             {
                 BindAddr = "",
                 BindPort = -1,
-                DashboardPort = 99999,
+                Ui = new ServerUiConfig
+                {
+                    BindPort = 99999,
+                },
                 Auth = new AuthConfig
                 {
                     Method = "invalid",

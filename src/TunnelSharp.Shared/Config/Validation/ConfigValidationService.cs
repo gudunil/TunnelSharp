@@ -85,7 +85,6 @@ public sealed class ConfigValidationService
         yield return new RangeRule("BindPort", 0, 65535, "Port must be between 0 and 65535");
         yield return new RangeRule("Port", 0, 65535, "Port must be between 0 and 65535");
         yield return new RangeRule("LocalPort", 0, 65535, "Port must be between 0 and 65535");
-        yield return new RangeRule("DashboardPort", 0, 65535, "Port must be between 0 and 65535");
         yield return new RequiredRule("BindAddr", "Server address is required");
         yield return new RequiredRule("Addr", "Address is required");
         yield return new RequiredRule("Name", "Name is required");

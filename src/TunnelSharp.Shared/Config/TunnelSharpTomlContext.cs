@@ -18,7 +18,9 @@ namespace TunnelSharp.Shared.Config;
 [TomlSerializable(typeof(InspectorConfig))]
 [TomlSerializable(typeof(NoiseConfig))]
 [TomlSerializable(typeof(QuicServerConfig))]
+[TomlSerializable(typeof(ServerUiConfig))]
 [TomlSerializable(typeof(ClientUiConfig))]
+[TomlSerializable(typeof(RelayConfig))]
 [TomlSerializable(typeof(ConnectionPolicy))]
 [TomlSerializable(typeof(QuicClientConfig))]
 public sealed partial class TunnelSharpTomlContext : TomlSerializerContext;

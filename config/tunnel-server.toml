@@ -1,11 +1,13 @@
 [server]
 bind_addr = "0.0.0.0"
 bind_port = 7070
-dashboard_addr = "0.0.0.0"
-dashboard_port = 7500
+log_level = "info"
+
+[server.ui]
+bind_addr = "0.0.0.0"
+bind_port = 7500
 dashboard_user = "admin"
 dashboard_password = "admin123"
-log_level = "info"
 
 [server.transport]
 type = "tcp"

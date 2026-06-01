@@ -44,7 +44,7 @@ public sealed class ConfigValidator
     {
         var result = new ValidationResult();
         ValidatePort(config.Server.BindPort, "server.bind_port", result);
-        ValidatePort(config.Server.DashboardPort, "server.dashboard_port", result);
+        ValidatePort(config.Server.Ui.BindPort, "server.ui.bind_port", result);
         ValidatePort(config.Server.Metrics.BindPort, "server.metrics.bind_port", result);
         ValidateRequired(config.Server.BindAddr, "server.bind_addr", result);
         ValidateAuthConfig(config.Server.Auth, result);

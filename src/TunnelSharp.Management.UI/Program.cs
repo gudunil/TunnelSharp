@@ -37,12 +37,12 @@ if (!File.Exists(configPath))
 var tomlProvider = new TomlConfigProvider();
 var serverConfig = tomlProvider.LoadServerConfig(configPath);
 
-// 3. 配置 Kestrel 监听 DashboardAddr:DashboardPort
+// 3. 配置 Kestrel 监听 Ui.BindAddr:BindPort
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Listen(
-        IPAddress.Parse(serverConfig.Server.DashboardAddr),
-        serverConfig.Server.DashboardPort);
+        IPAddress.Parse(serverConfig.Server.Ui.BindAddr),
+        serverConfig.Server.Ui.BindPort);
 });
 
 // 4. 注册 Blazor Server
@@ -52,9 +52,10 @@ builder.Services.AddRazorComponents()
 
 
 // 5. 注册服务（全部 Singleton）
+builder.Services.AddSingleton(serverConfig);
 builder.Services.AddSingleton(serverConfig.Server);
 builder.Services.AddSingleton(tomlProvider);
-builder.Services.AddSingleton(sp => new ConfigService(tomlProvider, serverConfig.Server, configPath));
+builder.Services.AddSingleton(sp => new ConfigService(tomlProvider, serverConfig, configPath));
 builder.Services.AddSingleton<ActivityLogService>();
 builder.Services.AddSingleton<AuthService>();
 builder.Services.AddSingleton<ServerHostService>();

@@ -7,7 +7,7 @@ namespace TunnelSharp.Management.UI.Services;
 
 /// <summary>
 /// Dashboard 登录认证服务
-/// 基于 ServerSection 中的 DashboardUser/DashboardPassword 进行凭据验证
+/// 基于 ServerSection.Ui 中的 DashboardUser/DashboardPassword 进行凭据验证
 /// 使用 FixedTimeEquals 防止时序攻击
 /// </summary>
 public sealed class AuthService
@@ -31,11 +31,11 @@ public sealed class AuthService
     {
         var userMatch = CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(username),
-            Encoding.UTF8.GetBytes(_config.DashboardUser));
+            Encoding.UTF8.GetBytes(_config.Ui.DashboardUser));
 
         var passMatch = CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(password),
-            Encoding.UTF8.GetBytes(_config.DashboardPassword));
+            Encoding.UTF8.GetBytes(_config.Ui.DashboardPassword));
 
         if (!userMatch || !passMatch)
         {
